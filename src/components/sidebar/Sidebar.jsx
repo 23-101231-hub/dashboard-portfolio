@@ -1,0 +1,59 @@
+import { NavLink } from "react-router-dom";
+import logo from "../../assets/fofa-logo.png";
+import { useData } from "../../context/DataContext";
+import { initials } from "../../utils/format";
+import { IconFolder, IconGrid, IconInbox, IconSettings, IconTag, IconWrench, IconX } from "../icons/Icons";
+import "./Sidebar.css";
+
+export const NAV = [
+  { to: "/", label: "Overview", icon: IconGrid, end: true },
+  { to: "/projects", label: "Projects", icon: IconFolder },
+  { to: "/categories", label: "Categories", icon: IconTag },
+  { to: "/tools", label: "Tools", icon: IconWrench },
+  { to: "/messages", label: "Messages", icon: IconInbox, badge: true },
+  { to: "/settings", label: "Settings", icon: IconSettings },
+];
+
+export default function Sidebar({ open, onClose }) {
+  const { admin, unread } = useData();
+
+  return (
+    <>
+      <div className={`sidebar-scrim ${open ? "is-open" : ""}`} onClick={onClose} aria-hidden="true" />
+      <aside className={`sidebar ${open ? "is-open" : ""}`} aria-label="Dashboard navigation">
+        <div className="sidebar__brand">
+          <NavLink to="/" onClick={onClose} aria-label="FoFa portfolio admin, overview">
+            <img src={logo} alt="FoFa" className="sidebar__logo" />
+          </NavLink>
+          <span className="sidebar__tag">Portfolio Admin</span>
+          <button type="button" className="sidebar__close icon-btn icon-btn--sm" onClick={onClose} aria-label="Close menu">
+            <IconX />
+          </button>
+        </div>
+
+        <nav className="sidebar__nav">
+          <p className="sidebar__group label">Workspace</p>
+          {NAV.map(({ to, label, icon: Icon, end, badge }) => (
+            <NavLink key={to} to={to} end={end} onClick={onClose} className="sidebar__link">
+              <Icon className="sidebar__icon" />
+              <span>{label}</span>
+              {badge && unread > 0 && (
+                <span className="sidebar__badge" aria-label={`${unread} unread`}>
+                  {unread}
+                </span>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+
+        <NavLink to="/settings" onClick={onClose} className="sidebar__me">
+          <span className="sidebar__avatar">{initials(admin.full_name)}</span>
+          <span>
+            <strong>{admin.full_name}</strong>
+            <small>{admin.role}</small>
+          </span>
+        </NavLink>
+      </aside>
+    </>
+  );
+}

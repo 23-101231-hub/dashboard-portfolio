@@ -1,0 +1,16 @@
+.error-page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 60px 0;
+}
+
+.error-page__title {
+  font-size: clamp(48px, 8vw, 96px);
+  line-height: 0.95;
+}
+
+.error-page__text {
+  margin: 16px 0 28px;
+  color: var(--muted);
+}

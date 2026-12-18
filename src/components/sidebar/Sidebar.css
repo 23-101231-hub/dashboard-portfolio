@@ -1,0 +1,163 @@
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-w);
+  border-right: 1px solid var(--line);
+  background: var(--sidebar);
+}
+
+.sidebar__brand {
+  position: relative;
+  padding: 26px 30px 30px;
+}
+
+.sidebar__logo {
+  width: 96px;
+  height: auto;
+  margin-left: -4px;
+}
+
+.sidebar__tag {
+  display: block;
+  margin-top: 10px;
+  color: #c9c6cf;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.sidebar__close {
+  display: none;
+  position: absolute;
+  top: 22px;
+  right: 18px;
+}
+
+.sidebar__nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 18px;
+}
+
+.sidebar__group {
+  margin: 0 0 6px 12px;
+  font-size: 9px;
+  letter-spacing: 0.28em;
+}
+
+.sidebar__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 46px;
+  padding: 0 14px;
+  color: #c9c6cf;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.15s, color 0.15s;
+}
+
+.sidebar__icon {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+
+.sidebar__link:hover {
+  background: var(--panel);
+  color: #fff;
+}
+
+.sidebar__link.active {
+  background: var(--lime);
+  color: #0a090c;
+  box-shadow: 4px 4px 0 var(--pink);
+}
+
+.sidebar__badge {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: auto;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--pink);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.sidebar__me {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px;
+  padding: 20px 8px 4px;
+  border-top: 1px solid var(--line-2);
+}
+
+.sidebar__me strong {
+  display: block;
+  font-size: 13px;
+}
+
+.sidebar__me small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sidebar__avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border: 1px solid #ff5aa5;
+  background: var(--pink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sidebar-scrim {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .sidebar.is-open {
+    transform: none;
+  }
+
+  .sidebar__close {
+    display: inline-grid;
+  }
+
+  .sidebar-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    display: block;
+    background: rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+
+  .sidebar-scrim.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
