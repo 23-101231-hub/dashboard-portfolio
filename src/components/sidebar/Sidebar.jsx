@@ -1,8 +1,9 @@
 import { NavLink } from "react-router-dom";
 import logo from "../../assets/fofa-logo.png";
+import { useAuth } from "../../context/AuthContext";
 import { useData } from "../../context/DataContext";
 import { initials } from "../../utils/format";
-import { IconFolder, IconGrid, IconInbox, IconSettings, IconTag, IconWrench, IconX } from "../icons/Icons";
+import { IconArrowRight, IconFolder, IconGrid, IconInbox, IconSettings, IconTag, IconWrench, IconX } from "../icons/Icons";
 import "./Sidebar.css";
 
 export const NAV = [
@@ -16,6 +17,7 @@ export const NAV = [
 
 export default function Sidebar({ open, onClose }) {
   const { admin, unread } = useData();
+  const { signOut } = useAuth();
 
   return (
     <>
@@ -46,13 +48,18 @@ export default function Sidebar({ open, onClose }) {
           ))}
         </nav>
 
-        <NavLink to="/settings" onClick={onClose} className="sidebar__me">
-          <span className="sidebar__avatar">{initials(admin.full_name)}</span>
-          <span>
-            <strong>{admin.full_name}</strong>
-            <small>{admin.role}</small>
-          </span>
-        </NavLink>
+        <div className="sidebar__foot">
+          <NavLink to="/settings" onClick={onClose} className="sidebar__me">
+            <span className="sidebar__avatar">{initials(admin.full_name)}</span>
+            <span>
+              <strong>{admin.full_name}</strong>
+              <small>{admin.role}</small>
+            </span>
+          </NavLink>
+          <button type="button" className="sidebar__out" onClick={signOut}>
+            Sign out <IconArrowRight />
+          </button>
+        </div>
       </aside>
     </>
   );

@@ -95,13 +95,43 @@
   font-weight: 700;
 }
 
+.sidebar__foot {
+  margin: 18px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-2);
+}
+
 .sidebar__me {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 18px;
-  padding: 20px 8px 4px;
-  border-top: 1px solid var(--line-2);
+  padding: 0 8px;
+}
+
+.sidebar__out {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.sidebar__out svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sidebar__out:hover {
+  color: var(--pink);
 }
 
 .sidebar__me strong {

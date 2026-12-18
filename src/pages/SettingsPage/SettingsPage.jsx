@@ -1,49 +1,56 @@
 import { useState } from "react";
 import PageHeader from "../../components/pageHeader/PageHeader";
 import Panel from "../../components/panel/Panel";
-import { ConfirmDialog } from "../../components/modal/Modal";
-import { IconCheck, IconReset } from "../../components/icons/Icons";
+import { IconArrowRight, IconCheck } from "../../components/icons/Icons";
+import { useAuth } from "../../context/AuthContext";
 import { useData } from "../../context/DataContext";
+import { friendlyError } from "../../utils/supabase";
 import { initials } from "../../utils/format";
 import "./SettingsPage.css";
 
 const TABLES = [
-  ["admins", "Admin account"],
   ["categories", "Categories"],
   ["projects", "Projects"],
   ["project_images", "Project images"],
   ["tools", "Tools"],
   ["project_tools", "Project ↔ tool links"],
   ["contact_messages", "Contact messages"],
-  ["activity_log", "Activity log"],
+  ["activity_log", "Activity log (latest 40)"],
 ];
 
 export default function SettingsPage() {
-  const { db, admin, updateAdmin, resetData, toast } = useData();
-  const [form, setForm] = useState({ full_name: admin.full_name, email: admin.email });
-  const [errors, setErrors] = useState({});
-  const [resetting, setResetting] = useState(false);
+  const { db, toast } = useData();
+  const { admin, renameAdmin, signOut } = useAuth();
+  const [name, setName] = useState(admin.full_name);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  const save = (e) => {
+  const save = async (e) => {
     e.preventDefault();
-    const found = {};
-    if (!form.full_name.trim()) found.full_name = "Your name is required.";
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) found.email = "Enter a valid email address.";
-    setErrors(found);
-    if (Object.keys(found).length) return;
-    updateAdmin({ full_name: form.full_name.trim(), email: form.email.trim() });
-    toast("Profile saved.");
+    if (!name.trim()) {
+      setError("Your name is required.");
+      return;
+    }
+    setError("");
+    setSaving(true);
+    try {
+      await renameAdmin(name.trim());
+      toast("Profile saved.");
+    } catch (err) {
+      toast(friendlyError(err), "error");
+    }
+    setSaving(false);
   };
 
   return (
     <div>
-      <PageHeader eyebrow="Account & data" title="Settings" text="Your admin profile and the demo data behind the dashboard." />
+      <PageHeader eyebrow="Account & data" title="Settings" text="Your admin profile and the Supabase tables behind the dashboard." />
 
       <div className="settings">
         <Panel title="Admin profile">
           <form className="settings__form" onSubmit={save} noValidate>
             <div className="settings__who">
-              <span className="settings__avatar">{initials(form.full_name || "?")}</span>
+              <span className="settings__avatar">{initials(name || "?")}</span>
               <div>
                 <strong>{admin.full_name}</strong>
                 <span>{admin.role}</span>
@@ -53,26 +60,29 @@ export default function SettingsPage() {
               <label className="field__label" htmlFor="s-name">
                 Full name
               </label>
-              <input id="s-name" className={`input ${errors.full_name ? "is-invalid" : ""}`} value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
-              {errors.full_name && <p className="field__error">{errors.full_name}</p>}
+              <input id="s-name" className={`input ${error ? "is-invalid" : ""}`} value={name} onChange={(e) => setName(e.target.value)} />
+              {error && <p className="field__error">{error}</p>}
             </div>
             <div className="field">
               <label className="field__label" htmlFor="s-email">
-                Email
+                Sign-in email
               </label>
-              <input id="s-email" type="email" className={`input ${errors.email ? "is-invalid" : ""}`} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-              {errors.email && <p className="field__error">{errors.email}</p>}
+              <input id="s-email" type="email" className="input" value={admin.email} readOnly />
+              <p className="field__hint">Your email and password are managed in Supabase → Authentication.</p>
             </div>
-            <div>
-              <button type="submit" className="btn btn--primary">
-                <IconCheck /> Save profile
+            <div className="settings__actions">
+              <button type="submit" className="btn btn--primary" disabled={saving}>
+                <IconCheck /> {saving ? "Saving…" : "Save profile"}
+              </button>
+              <button type="button" className="btn settings__out" onClick={signOut}>
+                Sign out <IconArrowRight />
               </button>
             </div>
           </form>
         </Panel>
 
         <Panel title="Database tables">
-          <p className="settings__note">Rows in each table right now. Stored in this browser until Supabase is connected.</p>
+          <p className="settings__note">Rows in each Supabase table right now.</p>
           <ul className="settings__tables">
             {TABLES.map(([key, label]) => (
               <li key={key}>
@@ -84,25 +94,8 @@ export default function SettingsPage() {
               </li>
             ))}
           </ul>
-          <button type="button" className="btn settings__reset" onClick={() => setResetting(true)}>
-            <IconReset /> Reset demo data
-          </button>
         </Panel>
       </div>
-
-      <ConfirmDialog
-        open={resetting}
-        title="Reset all data?"
-        confirmLabel="Reset data"
-        onClose={() => setResetting(false)}
-        onConfirm={() => {
-          resetData();
-          setResetting(false);
-          toast("Demo data was reset to the portfolio content.");
-        }}
-      >
-        <p>Every change you made here (projects, categories, tools and messages) is replaced with the original portfolio content.</p>
-      </ConfirmDialog>
     </div>
   );
 }

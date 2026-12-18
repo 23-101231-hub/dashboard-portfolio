@@ -76,7 +76,13 @@
   font-weight: 400;
 }
 
-.settings__reset:hover {
+.settings__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.settings__out:hover {
   border-color: var(--pink);
   color: var(--pink);
 }
