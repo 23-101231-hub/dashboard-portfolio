@@ -6,6 +6,7 @@ import ProjectsPage from "./pages/ProjectsPage/ProjectsPage";
 import ProjectFormPage from "./pages/ProjectFormPage/ProjectFormPage";
 import CategoriesPage from "./pages/CategoriesPage/CategoriesPage";
 import ToolsPage from "./pages/ToolsPage/ToolsPage";
+import MessagesPage from "./pages/MessagesPage/MessagesPage";
 import ErrorPage from "./pages/ErrorPage/ErrorPage";
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
             <Route path="/projects/:id/edit" element={<ProjectFormPage />} />
             <Route path="/categories" element={<CategoriesPage />} />
             <Route path="/tools" element={<ToolsPage />} />
+            <Route path="/messages" element={<MessagesPage />} />
             <Route path="*" element={<ErrorPage />} />
           </Route>
         </Routes>

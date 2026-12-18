@@ -1,0 +1,400 @@
+.msgs {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  min-height: 560px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.msgs__list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-right: 1px solid var(--line);
+}
+
+.msgs__tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+
+.msgs__tab {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 48px;
+  padding: 0 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.msgs__tab span {
+  min-width: 18px;
+  padding: 2px 5px;
+  background: var(--panel-2);
+  color: #fff;
+  font-size: 9px;
+}
+
+.msgs__tab:hover {
+  color: #fff;
+}
+
+.msgs__tab.is-on {
+  border-bottom-color: var(--lime);
+  color: #fff;
+}
+
+.msgs__tab.is-on span {
+  background: var(--lime);
+  color: #0a090c;
+}
+
+.msgs__search {
+  position: relative;
+  display: block;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.msgs__search svg {
+  position: absolute;
+  top: 50%;
+  left: 26px;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  transform: translateY(-50%);
+}
+
+.msgs__search .input {
+  padding-left: 40px;
+}
+
+.msgs__items {
+  flex: 1;
+  max-height: 640px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.msg {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 16px 16px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.msg:hover {
+  background: #1b191f;
+}
+
+.msg.is-on {
+  background: var(--panel-2);
+  box-shadow: inset 3px 0 0 var(--lime);
+}
+
+.msg.is-unread::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  left: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pink);
+}
+
+.msg__avatar,
+.mview__avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 1px solid var(--line-2);
+  background: var(--bg);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.msg.is-unread .msg__avatar {
+  border-color: var(--pink);
+  color: var(--pink);
+}
+
+.msg__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.msg__line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.msg__line strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.msg.is-unread .msg__line strong {
+  font-weight: 700;
+}
+
+.msg__line small {
+  flex: none;
+  color: var(--dim);
+  font-size: 10px;
+}
+
+.msg__text {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* detail */
+.msgs__detail {
+  min-width: 0;
+}
+
+.msgs__detail:focus {
+  outline: none;
+}
+
+.msgs__none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 40px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.msgs__none > svg {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 14px;
+  color: var(--pink);
+}
+
+.msgs__none strong {
+  color: #fff;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.msgs__none > p {
+  margin: 8px 0 30px;
+  font-size: 13px;
+}
+
+.msgs__flow {
+  max-width: 420px;
+  padding: 18px 20px;
+  border: 1px dashed var(--line-2);
+  text-align: left;
+}
+
+.msgs__flow .label {
+  margin: 0 0 10px;
+  color: var(--lime);
+}
+
+.msgs__flow ol {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.mview {
+  padding: 28px 32px;
+}
+
+.mview__back {
+  display: none;
+  margin-bottom: 20px;
+}
+
+.mview__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.mview__head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.mview__avatar {
+  width: 52px;
+  height: 52px;
+  border-color: var(--pink);
+  background: var(--pink);
+  color: #fff;
+  font-size: 15px;
+}
+
+.mview__name {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.mview__email {
+  color: var(--lime);
+  font-size: 12px;
+}
+
+.mview__email:hover {
+  text-decoration: underline;
+}
+
+.mview__meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 22px 0;
+}
+
+.mview__meta dd {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+
+.mview__text {
+  margin: 0 0 28px;
+  padding: 22px;
+  border-left: 3px solid var(--pink);
+  background: var(--bg);
+  color: #e8e5ee;
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.mview__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.mview__seg {
+  display: flex;
+  border: 1px solid var(--line-2);
+}
+
+.mview__seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-right: 1px solid var(--line-2);
+  background: none;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mview__seg button:last-child {
+  border-right: 0;
+}
+
+.mview__seg svg {
+  width: 15px;
+  height: 15px;
+}
+
+.mview__seg button:hover {
+  color: #fff;
+}
+
+.mview__seg button.is-on {
+  background: var(--lime);
+  color: #0a090c;
+}
+
+.mview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line-2);
+}
+
+.mview__del {
+  border-color: var(--pink);
+  color: var(--pink);
+}
+
+.mview__del:hover {
+  background: var(--pink);
+  color: #fff;
+}
+
+@media (max-width: 1100px) {
+  .msgs {
+    grid-template-columns: 1fr;
+  }
+
+  .msgs__list {
+    border-right: 0;
+  }
+
+  .msgs.has-selected .msgs__list,
+  .msgs:not(.has-selected) .msgs__detail {
+    display: none;
+  }
+
+  .mview__back {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 560px) {
+  .mview {
+    padding: 20px;
+  }
+
+  .mview__meta {
+    grid-template-columns: 1fr 1fr;
+  }
+}
