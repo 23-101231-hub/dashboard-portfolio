@@ -7,8 +7,9 @@ export default function NewMessageForm({ onClose }) {
   const { createMessage, toast } = useData();
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const found = {};
     if (!form.name.trim()) found.name = "Your name is required.";
@@ -16,7 +17,13 @@ export default function NewMessageForm({ onClose }) {
     if (form.message.trim().length < 10) found.message = "The message should be at least 10 characters.";
     setErrors(found);
     if (Object.keys(found).length) return;
-    createMessage({ name: form.name.trim(), email: form.email.trim(), message: form.message.trim() });
+    setSaving(true);
+    try {
+      await createMessage({ name: form.name.trim(), email: form.email.trim(), message: form.message.trim() });
+    } catch {
+      setSaving(false);
+      return;
+    }
     toast(`New message from ${form.name.trim()} arrived in the inbox.`);
     onClose();
   };
@@ -42,8 +49,8 @@ export default function NewMessageForm({ onClose }) {
           <button type="button" className="btn" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" form="msg-form" className="btn btn--primary">
-            <IconMail /> Send message
+          <button type="submit" form="msg-form" className="btn btn--primary" disabled={saving}>
+            <IconMail /> {saving ? "Sending…" : "Send message"}
           </button>
         </>
       }

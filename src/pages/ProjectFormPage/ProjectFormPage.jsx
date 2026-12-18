@@ -41,7 +41,7 @@ function validate(form, toolIds, projects, id) {
 
 export default function ProjectFormPage() {
   const { id } = useParams();
-  return <ProjectForm key={id || "new"} editId={id ? Number(id) : null} />;
+  return <ProjectForm key={id || "new"} editId={id || null} />;
 }
 
 function ProjectForm({ editId }) {
@@ -56,12 +56,14 @@ function ProjectForm({ editId }) {
   const [errors, setErrors] = useState({});
   const [tried, setTried] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const formRef = useRef(null);
 
   const liveErrors = useMemo(() => (tried ? validate(form, toolIds, db.projects, editId) : {}), [tried, form, toolIds, db.projects, editId]);
   const shown = tried ? liveErrors : errors;
 
-  if (editId && !existing) return <ErrorPage message="This project doesn't exist or was deleted." />;
+  if (editId && !existing) return leaving ? null : <ErrorPage message="This project doesn't exist or was deleted." />;
 
   const set = (key) => (e) => {
     const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
@@ -74,7 +76,7 @@ function ProjectForm({ editId }) {
 
   const toggleTool = (id) => setToolIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const found = validate(form, toolIds, db.projects, editId);
     setTried(true);
@@ -90,23 +92,35 @@ function ProjectForm({ editId }) {
       title: form.title.trim(),
       tagline: form.tagline.trim(),
       description: form.description.trim(),
-      category_id: Number(form.category_id),
+      category_id: form.category_id,
     };
     delete data.id;
-    if (existing) {
-      updateProject(existing.id, data, toolIds, images);
-      toast(`"${data.title}" was updated.`);
-    } else {
-      createProject(data, toolIds, images);
-      toast(`"${data.title}" was added${data.status === "published" ? " and published" : " as a draft"}.`);
+    setSaving(true);
+    try {
+      if (existing) {
+        await updateProject(existing.id, data, toolIds, images);
+        toast(`"${data.title}" was updated.`);
+      } else {
+        await createProject(data, toolIds, images);
+        toast(`"${data.title}" was added${data.status === "published" ? " and published" : " as a draft"}.`);
+      }
+      navigate("/projects");
+    } catch {
+      setSaving(false);
     }
-    navigate("/projects");
   };
 
-  const doDelete = () => {
-    deleteProject(existing.id);
-    toast(`"${existing.title}" was deleted with its images and tool links.`);
-    navigate("/projects");
+  const doDelete = async () => {
+    const title = existing.title;
+    setLeaving(true);
+    try {
+      await deleteProject(existing.id);
+      toast(`"${title}" was deleted with its images and tool links.`);
+      navigate("/projects");
+    } catch {
+      setLeaving(false);
+      setConfirmDelete(false);
+    }
   };
 
   const err = (key) => shown[key] && <p className="field__error">{shown[key]}</p>;
@@ -276,8 +290,8 @@ function ProjectForm({ editId }) {
               Feature on the home page
             </label>
             <div className="pform__save">
-              <button type="submit" className="btn btn--primary">
-                <IconCheck /> {existing ? "Save changes" : "Save project"}
+              <button type="submit" className="btn btn--primary" disabled={saving}>
+                <IconCheck /> {saving ? "Saving…" : existing ? "Save changes" : "Save project"}
               </button>
               <Link to="/projects" className="btn">
                 Cancel
@@ -334,6 +348,7 @@ function ProjectForm({ editId }) {
           confirmLabel="Yes, delete project"
           onClose={() => setConfirmDelete(false)}
           onConfirm={doDelete}
+          disabled={leaving}
         >
           <p>
             <strong>{existing.title}</strong> and its {imagesFor(existing.id).length} image(s) and {toolsFor(existing.id).length} tool link(s)

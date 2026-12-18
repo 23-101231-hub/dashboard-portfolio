@@ -4,8 +4,11 @@ Admin dashboard for [faridarashad.com](https://faridarashad.com), built with Rea
 
 ```bash
 npm install
-npm run dev
+cp .env.example .env
+npm start
 ```
+
+Put your Supabase anon public key in `.env` (Supabase → Project Settings → API). Sign in with an account that is in the `admins` table.
 
 ## Structure
 
@@ -13,21 +16,25 @@ npm run dev
 src/
   App.jsx                 routes
   index.css               design tokens + shared buttons / inputs
-  context/DataContext.jsx all CRUD (one function per SQL action) — swap for Supabase later
-  data/seed.js            demo rows, one array per database table (real portfolio content)
-  utils/format.js         dates, slugs, image upload helper
+  context/AuthContext.jsx sign in / sign out, checks the user is in the admins table
+  context/DataContext.jsx all CRUD against Supabase (one function per SQL action)
+  utils/supabase.js       Supabase client, image URLs and uploads
+  utils/format.js         dates, slugs, image resize helper
   components/             reusable UI: sidebar, topbar, modal, toast, panel, statCard, statusBadge, imagePicker, icons
   sections/               page sections: recentProjects, projectsTable, projectsFilters, categoryForm, ...
-  pages/                  OverviewPage, ProjectsPage, ProjectFormPage, CategoriesPage, ToolsPage, MessagesPage, SettingsPage, ErrorPage
+  pages/                  LoginPage, OverviewPage, ProjectsPage, ProjectFormPage, CategoriesPage, ToolsPage, MessagesPage, SettingsPage, ErrorPage
 public/projects/          project thumbnails + gallery images
+supabase/real-content.sql schema changes + the website's real content
 ```
 
-## Tables (seed.js → Supabase later)
+## Supabase tables
 
-`admins`, `categories`, `projects`, `project_images`, `tools`, `project_tools` (junction), `contact_messages`, `activity_log` (optional).
+`admins`, `categories`, `projects`, `project_images`, `tools`, `project_tools` (junction), `contact_messages`, `activity_log`.
+
+Row-level security: visitors can read published projects and send contact messages; only admins can create, edit and delete.
 
 - Deleting a project removes its `project_images` and `project_tools` rows (ON DELETE CASCADE).
 - Deleting a category with projects asks where to move them first (ON DELETE RESTRICT).
 - Opening an unread message sets its status to `read`.
 
-Data is kept in localStorage for now. Settings → Reset demo data restores the original content.
+New images are uploaded to the public `portfolio` storage bucket.

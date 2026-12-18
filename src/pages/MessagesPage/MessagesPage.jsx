@@ -34,7 +34,7 @@ export default function MessagesPage() {
   const detail = useRef(null);
 
   const tab = params.get("status") || "";
-  const selectedId = Number(params.get("id")) || null;
+  const selectedId = params.get("id") || null;
   const messages = db.contact_messages;
   const selected = messages.find((m) => m.id === selectedId) || null;
 
@@ -59,13 +59,17 @@ export default function MessagesPage() {
   };
 
   useEffect(() => {
-    if (selected && selected.status === "unread") setMessageStatus(selected.id, "read");
+    if (selected && selected.status === "unread") setMessageStatus(selected.id, "read").catch(() => null);
     if (selected) detail.current?.focus({ preventScroll: true });
   }, [selectedId]);
 
-  const change = (status, text) => {
-    setMessageStatus(selected.id, status);
-    toast(text);
+  const change = async (status, text) => {
+    try {
+      await setMessageStatus(selected.id, status);
+      toast(text);
+    } catch {
+      return;
+    }
   };
 
   return (
@@ -111,7 +115,7 @@ export default function MessagesPage() {
                 <button
                   type="button"
                   className={`msg ${m.id === selectedId ? "is-on" : ""} ${m.status === "unread" ? "is-unread" : ""}`}
-                  onClick={() => setParam("id", String(m.id))}
+                  onClick={() => setParam("id", m.id)}
                 >
                   <span className="msg__avatar">{initials(m.name)}</span>
                   <span className="msg__body">
@@ -219,11 +223,16 @@ export default function MessagesPage() {
         open={!!deleting}
         title="Delete this message?"
         onClose={() => setDeleting(null)}
-        onConfirm={() => {
-          deleteMessage(deleting.id);
-          toast(`Message from ${deleting.name} was deleted.`);
+        onConfirm={async () => {
+          const message = deleting;
           setDeleting(null);
           setParam("id", "");
+          try {
+            await deleteMessage(message.id);
+            toast(`Message from ${message.name} was deleted.`);
+          } catch {
+            return;
+          }
         }}
       >
         {deleting && (

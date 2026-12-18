@@ -10,15 +10,22 @@ function ToolForm({ tool, onClose }) {
   const { db, createTool, updateTool, toast } = useData();
   const [form, setForm] = useState({ name: tool?.name || "", use_case: tool?.use_case || "", color: tool?.color || "#eaff00" });
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const name = form.name.trim();
     if (!name) return setError("Give the tool a name.");
     if (db.tools.some((t) => t.name.toLowerCase() === name.toLowerCase() && t.id !== tool?.id)) return setError("This tool already exists.");
     const data = { ...form, name, slug: slugify(name), use_case: form.use_case.trim() };
-    if (tool) updateTool(tool.id, data);
-    else createTool(data);
+    setSaving(true);
+    try {
+      if (tool) await updateTool(tool.id, data);
+      else await createTool(data);
+    } catch {
+      setSaving(false);
+      return null;
+    }
     toast(`Tool "${name}" was ${tool ? "updated" : "added"}.`);
     onClose();
     return null;
@@ -36,8 +43,8 @@ function ToolForm({ tool, onClose }) {
           <button type="button" className="btn" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" form="tool-form" className="btn btn--primary">
-            <IconCheck /> {tool ? "Save changes" : "Add tool"}
+          <button type="submit" form="tool-form" className="btn btn--primary" disabled={saving}>
+            <IconCheck /> {saving ? "Saving…" : tool ? "Save changes" : "Add tool"}
           </button>
         </>
       }
@@ -124,10 +131,15 @@ export default function ToolsPage() {
         open={!!deleting}
         title={`Delete ${deleting?.name || "tool"}?`}
         onClose={() => setDeleting(null)}
-        onConfirm={() => {
-          deleteTool(deleting.id);
-          toast(`"${deleting.name}" was deleted.`);
+        onConfirm={async () => {
+          const tool = deleting;
           setDeleting(null);
+          try {
+            await deleteTool(tool.id);
+            toast(`"${tool.name}" was deleted.`);
+          } catch {
+            return;
+          }
         }}
       >
         {deleting && (

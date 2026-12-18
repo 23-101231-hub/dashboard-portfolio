@@ -13,6 +13,7 @@ export default function CategoryForm({ category, onClose }) {
   });
   const [slugTouched, setSlugTouched] = useState(!!category);
   const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
 
   const check = (f) => {
     const e = {};
@@ -35,19 +36,21 @@ export default function CategoryForm({ category, onClose }) {
     });
   };
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const found = check(form);
     setErrors(found);
     if (Object.keys(found).length) return;
     const data = { name: form.name.trim(), slug: form.slug, description: form.description.trim() };
-    if (category) {
-      updateCategory(category.id, data);
-      toast(`Category "${data.name}" was updated.`);
-    } else {
-      createCategory(data);
-      toast(`Category "${data.name}" was added.`);
+    setSaving(true);
+    try {
+      if (category) await updateCategory(category.id, data);
+      else await createCategory(data);
+    } catch {
+      setSaving(false);
+      return;
     }
+    toast(`Category "${data.name}" was ${category ? "updated" : "added"}.`);
     onClose();
   };
 
@@ -62,8 +65,8 @@ export default function CategoryForm({ category, onClose }) {
           <button type="button" className="btn" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" form="category-form" className="btn btn--primary">
-            <IconCheck /> {category ? "Save changes" : "Add category"}
+          <button type="submit" form="category-form" className="btn btn--primary" disabled={saving}>
+            <IconCheck /> {saving ? "Saving…" : category ? "Save changes" : "Add category"}
           </button>
         </>
       }

@@ -32,7 +32,7 @@ export default function ProjectsPage() {
   const rows = useMemo(() => {
     const q = filters.q.trim().toLowerCase();
     return db.projects
-      .filter((p) => !filters.category || p.category_id === Number(filters.category))
+      .filter((p) => !filters.category || p.category_id === filters.category)
       .filter((p) => !filters.status || p.status === filters.status)
       .filter((p) => {
         if (!q) return true;
@@ -44,10 +44,15 @@ export default function ProjectsPage() {
       .sort((SORTS[filters.sort] || SORTS.newest).fn);
   }, [db.projects, filters.q, filters.category, filters.status, filters.sort, categoryById, toolsFor]);
 
-  const confirmDelete = () => {
-    deleteProject(deleting.id);
-    toast(`"${deleting.title}" was deleted with its images and tool links.`);
+  const confirmDelete = async () => {
+    const project = deleting;
     setDeleting(null);
+    try {
+      await deleteProject(project.id);
+      toast(`"${project.title}" was deleted with its images and tool links.`);
+    } catch {
+      return;
+    }
   };
 
   const delImages = deleting ? imagesFor(deleting.id).length : 0;

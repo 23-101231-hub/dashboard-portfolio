@@ -23,15 +23,20 @@ export default function CategoriesPage() {
     setDeleting(c);
   };
 
-  const confirm = () => {
-    const target = db.categories.find((c) => c.id === Number(moveTo));
-    deleteCategory(deleting.id, target ? target.id : null);
+  const confirm = async () => {
+    const target = db.categories.find((c) => c.id === moveTo);
+    const category = deleting;
+    setDeleting(null);
+    try {
+      await deleteCategory(category.id, target ? target.id : null);
+    } catch {
+      return;
+    }
     toast(
       count
-        ? `"${deleting.name}" was deleted. ${count} project${count > 1 ? "s" : ""} moved to "${target.name}".`
-        : `"${deleting.name}" was deleted.`
+        ? `"${category.name}" was deleted. ${count} project${count > 1 ? "s" : ""} moved to "${target.name}".`
+        : `"${category.name}" was deleted.`
     );
-    setDeleting(null);
   };
 
   return (

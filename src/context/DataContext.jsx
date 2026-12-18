@@ -1,42 +1,100 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import seed from "../data/seed";
+import Loader from "../components/loader/Loader";
+import { friendlyError, imageUrl, supabase, uploadImage } from "../utils/supabase";
+import { useAuth } from "./AuthContext";
 
-const KEY = "fofa-admin-data-v1";
 const DataContext = createContext(null);
 
-const clone = (v) => JSON.parse(JSON.stringify(v));
-const now = () => new Date().toISOString();
-const nextId = (rows) => rows.reduce((m, r) => Math.max(m, r.id), 0) + 1;
+const EMPTY = {
+  categories: [],
+  tools: [],
+  projects: [],
+  project_images: [],
+  project_tools: [],
+  contact_messages: [],
+  activity_log: [],
+};
 
-function load() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved && saved.projects) return saved;
-  } catch {
-    return clone(seed);
-  }
-  return clone(seed);
+const LAYOUT = { "ux-ui": "ux-ui", branding: "branding", photography: "photography", "3d-modelling": "3d" };
+
+const mapCategory = (c) => ({ ...c, id: c.category_id, updated_at: c.updated_at || c.created_at });
+const mapTool = (t) => ({ ...t, id: t.tool_id });
+const mapProject = (p) => ({
+  ...p,
+  id: p.project_id,
+  tagline: p.short_description || "",
+  description: p.description || "",
+  platform: p.project_type === "general" ? "" : p.project_type || "",
+  featured: p.is_featured,
+  thumbnail_url: imageUrl(p.thumbnail_path),
+  live_url: p.live_url || "",
+  case_study_url: p.case_study_url || "",
+});
+const mapImage = (i) => ({ ...i, id: i.image_id, image_url: imageUrl(i.image_path), sort_order: i.display_order });
+const mapMessage = (m) => ({ ...m, id: m.message_id, name: m.sender_name, email: m.sender_email });
+const mapActivity = (a) => ({ ...a, id: a.activity_id });
+
+function must({ data, error }) {
+  if (error) throw error;
+  return data;
 }
 
-function log(db, action, entity, entity_id, label) {
-  return [
-    { id: nextId(db.activity_log), admin_id: 1, action, entity, entity_id, label, created_at: now() },
-    ...db.activity_log,
-  ].slice(0, 40);
+async function fetchAll() {
+  const [categories, tools, projects, images, links, messages, activity] = await Promise.all([
+    supabase.from("categories").select("*").order("display_order"),
+    supabase.from("tools").select("*").order("name"),
+    supabase.from("projects").select("*").order("display_order"),
+    supabase.from("project_images").select("*").order("display_order"),
+    supabase.from("project_tools").select("*"),
+    supabase.from("contact_messages").select("*").order("created_at", { ascending: false }),
+    supabase.from("activity_log").select("*").order("created_at", { ascending: false }).limit(40),
+  ]);
+  return {
+    categories: must(categories).map(mapCategory),
+    tools: must(tools).map(mapTool),
+    projects: must(projects).map(mapProject),
+    project_images: must(images).map(mapImage),
+    project_tools: must(links),
+    contact_messages: must(messages).map(mapMessage),
+    activity_log: activity.error ? [] : activity.data.map(mapActivity),
+  };
 }
+
+const storedPath = async (url, folder) => {
+  if (!url) return null;
+  if (url.startsWith("data:")) return uploadImage(url, folder);
+  const marker = "/storage/v1/object/public/portfolio/";
+  if (url.includes(marker)) return url.split(marker)[1];
+  return url.replace(/^\//, "");
+};
 
 export function DataProvider({ children }) {
-  const [db, setDb] = useState(load);
+  const { admin } = useAuth();
+  const [db, setDb] = useState(EMPTY);
+  const [status, setStatus] = useState("loading");
+  const [loadError, setLoadError] = useState("");
   const [toasts, setToasts] = useState([]);
   const toastId = useRef(0);
 
+  const refresh = useCallback(async () => {
+    const next = await fetchAll();
+    setDb(next);
+    return next;
+  }, []);
+
+  const load = useCallback(() => {
+    setStatus("loading");
+    refresh()
+      .then(() => setStatus("ready"))
+      .catch((e) => {
+        setLoadError(friendlyError(e));
+        setStatus("error");
+      });
+  }, [refresh]);
+
   useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(db));
-    } catch {
-      return;
-    }
-  }, [db]);
+    load();
+  }, [load]);
 
   const toast = useCallback((message, type = "success") => {
     toastId.current += 1;
@@ -47,185 +105,209 @@ export function DataProvider({ children }) {
 
   const dismissToast = useCallback((id) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 
-  const saveProjectRows = (d, projectId, toolIds, images) => {
-    const project_tools = [
-      ...d.project_tools.filter((pt) => pt.project_id !== projectId),
-      ...toolIds.map((tool_id) => ({ project_id: projectId, tool_id })),
-    ];
-    let imgId = nextId(d.project_images);
-    const project_images = [
-      ...d.project_images.filter((pi) => pi.project_id !== projectId),
-      ...images.map((img, i) => ({
-        id: img.id || imgId++,
-        project_id: projectId,
-        image_url: img.image_url,
-        alt_text: img.alt_text || "",
-        sort_order: i + 1,
-      })),
-    ];
-    return { project_tools, project_images };
+  const log = useCallback(
+    async (action, entity, entity_id, label) => {
+      await supabase.from("activity_log").insert({ admin_id: admin.id, action, entity, entity_id, label });
+    },
+    [admin]
+  );
+
+  const run = useCallback(
+    async (work) => {
+      try {
+        await work();
+        await refresh();
+      } catch (e) {
+        toast(friendlyError(e), "error");
+        throw e;
+      }
+    },
+    [refresh, toast]
+  );
+
+  const projectRow = useCallback(
+    async (data) => {
+      const category = db.categories.find((c) => c.id === data.category_id);
+      const published = data.status === "published";
+      return {
+        category_id: data.category_id,
+        title: data.title,
+        slug: data.slug,
+        short_description: data.tagline || null,
+        description: data.description,
+        project_type: data.platform || "general",
+        case_study_layout: LAYOUT[category?.slug] || "general",
+        thumbnail_path: await storedPath(data.thumbnail_url, data.slug),
+        live_url: data.live_url || null,
+        case_study_url: data.case_study_url || null,
+        status: data.status,
+        is_featured: published && !!data.featured,
+        published_at: published ? data.published_at || new Date().toISOString() : null,
+      };
+    },
+    [db.categories]
+  );
+
+  const saveChildren = async (projectId, slug, toolIds, images) => {
+    must(await supabase.from("project_tools").delete().eq("project_id", projectId));
+    if (toolIds.length) must(await supabase.from("project_tools").insert(toolIds.map((tool_id) => ({ project_id: projectId, tool_id }))));
+    must(await supabase.from("project_images").delete().eq("project_id", projectId));
+    if (images.length) {
+      const rows = [];
+      for (const [i, img] of images.entries()) {
+        rows.push({
+          project_id: projectId,
+          image_path: await storedPath(img.image_path || img.image_url, slug),
+          alt_text: img.alt_text || null,
+          image_type: "gallery",
+          display_order: i + 1,
+        });
+      }
+      must(await supabase.from("project_images").insert(rows));
+    }
   };
 
-  const createProject = useCallback((data, toolIds, images) => {
-    let created;
-    setDb((d) => {
-      const id = nextId(d.projects);
-      created = { ...data, id, admin_id: 1, created_at: now(), updated_at: now() };
-      const rows = saveProjectRows(d, id, toolIds, images);
-      return {
-        ...d,
-        ...rows,
-        projects: [created, ...d.projects],
-        activity_log: log(d, data.status === "published" ? "published" : "created", "project", id, data.title),
-      };
-    });
-    return created;
-  }, []);
+  const createProject = useCallback(
+    (data, toolIds, images) =>
+      run(async () => {
+        const row = await projectRow(data);
+        const created = must(
+          await supabase
+            .from("projects")
+            .insert({ ...row, admin_id: admin.id, display_order: db.projects.length + 1 })
+            .select("project_id")
+            .single()
+        );
+        await saveChildren(created.project_id, data.slug, toolIds, images);
+        await log(data.status === "published" ? "published" : "created", "project", created.project_id, data.title);
+      }),
+    [run, projectRow, admin, db.projects.length, log]
+  );
 
-  const updateProject = useCallback((id, data, toolIds, images) => {
-    setDb((d) => {
-      const before = d.projects.find((p) => p.id === id);
-      const action = before && before.status !== data.status && data.status === "published" ? "published" : "edited";
-      const rows = saveProjectRows(d, id, toolIds, images);
-      return {
-        ...d,
-        ...rows,
-        projects: d.projects.map((p) => (p.id === id ? { ...p, ...data, id, updated_at: now() } : p)),
-        activity_log: log(d, action, "project", id, data.title),
-      };
-    });
-  }, []);
+  const updateProject = useCallback(
+    (id, data, toolIds, images) =>
+      run(async () => {
+        const before = db.projects.find((p) => p.id === id);
+        const row = await projectRow({ ...data, published_at: before?.published_at });
+        must(await supabase.from("projects").update(row).eq("project_id", id));
+        await saveChildren(id, data.slug, toolIds, images);
+        const action = before && before.status !== "published" && data.status === "published" ? "published" : "edited";
+        await log(action, "project", id, data.title);
+      }),
+    [run, projectRow, db.projects, log]
+  );
 
-  const deleteProject = useCallback((id) => {
-    setDb((d) => {
-      const p = d.projects.find((x) => x.id === id);
-      return {
-        ...d,
-        projects: d.projects.filter((x) => x.id !== id),
-        project_images: d.project_images.filter((x) => x.project_id !== id),
-        project_tools: d.project_tools.filter((x) => x.project_id !== id),
-        activity_log: log(d, "deleted", "project", id, p ? p.title : "Project"),
-      };
-    });
-  }, []);
+  const deleteProject = useCallback(
+    (id) =>
+      run(async () => {
+        const p = db.projects.find((x) => x.id === id);
+        must(await supabase.from("projects").delete().eq("project_id", id));
+        await log("deleted", "project", null, p ? p.title : "Project");
+      }),
+    [run, db.projects, log]
+  );
 
-  const setProjectStatus = useCallback((id, status) => {
-    setDb((d) => {
-      const p = d.projects.find((x) => x.id === id);
-      return {
-        ...d,
-        projects: d.projects.map((x) => (x.id === id ? { ...x, status, updated_at: now() } : x)),
-        activity_log: log(d, status === "published" ? "published" : "unpublished", "project", id, p.title),
-      };
-    });
-  }, []);
+  const createCategory = useCallback(
+    (data) =>
+      run(async () => {
+        const created = must(
+          await supabase
+            .from("categories")
+            .insert({ ...data, display_order: db.categories.length + 1 })
+            .select("category_id")
+            .single()
+        );
+        await log("created", "category", created.category_id, data.name);
+      }),
+    [run, db.categories.length, log]
+  );
 
-  const createCategory = useCallback((data) => {
-    setDb((d) => {
-      const id = nextId(d.categories);
-      return {
-        ...d,
-        categories: [...d.categories, { ...data, id, created_at: now(), updated_at: now() }],
-        activity_log: log(d, "created", "category", id, data.name),
-      };
-    });
-  }, []);
+  const updateCategory = useCallback(
+    (id, data) =>
+      run(async () => {
+        must(await supabase.from("categories").update(data).eq("category_id", id));
+        await log("edited", "category", id, data.name);
+      }),
+    [run, log]
+  );
 
-  const updateCategory = useCallback((id, data) => {
-    setDb((d) => ({
-      ...d,
-      categories: d.categories.map((c) => (c.id === id ? { ...c, ...data, updated_at: now() } : c)),
-      activity_log: log(d, "edited", "category", id, data.name),
-    }));
-  }, []);
+  const deleteCategory = useCallback(
+    (id, moveToId) =>
+      run(async () => {
+        const c = db.categories.find((x) => x.id === id);
+        if (moveToId) must(await supabase.from("projects").update({ category_id: moveToId }).eq("category_id", id));
+        must(await supabase.from("categories").delete().eq("category_id", id));
+        await log("deleted", "category", null, c ? c.name : "Category");
+      }),
+    [run, db.categories, log]
+  );
 
-  const deleteCategory = useCallback((id, moveToId) => {
-    setDb((d) => {
-      const c = d.categories.find((x) => x.id === id);
-      const projects = moveToId
-        ? d.projects.map((p) => (p.category_id === id ? { ...p, category_id: moveToId, updated_at: now() } : p))
-        : d.projects;
-      if (projects.some((p) => p.category_id === id)) return d;
-      return {
-        ...d,
-        projects,
-        categories: d.categories.filter((x) => x.id !== id),
-        activity_log: log(d, "deleted", "category", id, c ? c.name : "Category"),
-      };
-    });
-  }, []);
+  const createTool = useCallback(
+    (data) =>
+      run(async () => {
+        const created = must(await supabase.from("tools").insert(data).select("tool_id").single());
+        await log("created", "tool", created.tool_id, data.name);
+      }),
+    [run, log]
+  );
 
-  const createTool = useCallback((data) => {
-    setDb((d) => {
-      const id = nextId(d.tools);
-      return { ...d, tools: [...d.tools, { ...data, id }], activity_log: log(d, "created", "tool", id, data.name) };
-    });
-  }, []);
+  const updateTool = useCallback(
+    (id, data) =>
+      run(async () => {
+        must(await supabase.from("tools").update(data).eq("tool_id", id));
+        await log("edited", "tool", id, data.name);
+      }),
+    [run, log]
+  );
 
-  const updateTool = useCallback((id, data) => {
-    setDb((d) => ({
-      ...d,
-      tools: d.tools.map((t) => (t.id === id ? { ...t, ...data } : t)),
-      activity_log: log(d, "edited", "tool", id, data.name),
-    }));
-  }, []);
+  const deleteTool = useCallback(
+    (id) =>
+      run(async () => {
+        const t = db.tools.find((x) => x.id === id);
+        must(await supabase.from("project_tools").delete().eq("tool_id", id));
+        must(await supabase.from("tools").delete().eq("tool_id", id));
+        await log("deleted", "tool", null, t ? t.name : "Tool");
+      }),
+    [run, db.tools, log]
+  );
 
-  const deleteTool = useCallback((id) => {
-    setDb((d) => {
-      const t = d.tools.find((x) => x.id === id);
-      return {
-        ...d,
-        tools: d.tools.filter((x) => x.id !== id),
-        project_tools: d.project_tools.filter((x) => x.tool_id !== id),
-        activity_log: log(d, "deleted", "tool", id, t ? t.name : "Tool"),
-      };
-    });
-  }, []);
+  const createMessage = useCallback(
+    (data) =>
+      run(async () => {
+        must(
+          await supabase.from("contact_messages").insert({
+            sender_name: data.name,
+            sender_email: data.email,
+            subject: `Hello from ${data.name}`,
+            message: data.message,
+            status: "unread",
+          })
+        );
+      }),
+    [run]
+  );
 
-  const createMessage = useCallback((data) => {
-    setDb((d) => {
-      const id = nextId(d.contact_messages);
-      return {
-        ...d,
-        contact_messages: [
-          { ...data, id, status: "unread", source: "contact_page", admin_id: 1, created_at: now(), read_at: null },
-          ...d.contact_messages,
-        ],
-        activity_log: log(d, "received", "message", id, data.name),
-      };
-    });
-  }, []);
+  const setMessageStatus = useCallback(
+    (id, status) =>
+      run(async () => {
+        const m = db.contact_messages.find((x) => x.id === id);
+        if (!m || m.status === status) return;
+        const read_at = status === "unread" ? null : m.read_at || new Date().toISOString();
+        must(await supabase.from("contact_messages").update({ status, read_at }).eq("message_id", id));
+        if (status !== "read") await log(status === "archived" ? "archived" : "marked unread", "message", id, m.name);
+      }),
+    [run, db.contact_messages, log]
+  );
 
-  const setMessageStatus = useCallback((id, status) => {
-    setDb((d) => {
-      const m = d.contact_messages.find((x) => x.id === id);
-      if (!m || m.status === status) return d;
-      return {
-        ...d,
-        contact_messages: d.contact_messages.map((x) =>
-          x.id === id ? { ...x, status, read_at: status === "unread" ? null : x.read_at || now() } : x
-        ),
-        activity_log: status === "read" ? d.activity_log : log(d, status === "archived" ? "archived" : "marked unread", "message", id, m.name),
-      };
-    });
-  }, []);
-
-  const deleteMessage = useCallback((id) => {
-    setDb((d) => {
-      const m = d.contact_messages.find((x) => x.id === id);
-      return {
-        ...d,
-        contact_messages: d.contact_messages.filter((x) => x.id !== id),
-        activity_log: log(d, "deleted", "message", id, m ? m.name : "Message"),
-      };
-    });
-  }, []);
-
-  const updateAdmin = useCallback((data) => {
-    setDb((d) => ({ ...d, admins: d.admins.map((a) => (a.id === 1 ? { ...a, ...data } : a)) }));
-  }, []);
-
-  const resetData = useCallback(() => setDb(clone(seed)), []);
+  const deleteMessage = useCallback(
+    (id) =>
+      run(async () => {
+        const m = db.contact_messages.find((x) => x.id === id);
+        must(await supabase.from("contact_messages").delete().eq("message_id", id));
+        await log("deleted", "message", null, m ? m.name : "Message");
+      }),
+    [run, db.contact_messages, log]
+  );
 
   const value = useMemo(() => {
     const categoryById = Object.fromEntries(db.categories.map((c) => [c.id, c]));
@@ -239,7 +321,7 @@ export function DataProvider({ children }) {
 
     return {
       db,
-      admin: db.admins[0],
+      admin,
       categoryById,
       toolById,
       toolsFor,
@@ -249,10 +331,10 @@ export function DataProvider({ children }) {
       toasts,
       toast,
       dismissToast,
+      refresh,
       createProject,
       updateProject,
       deleteProject,
-      setProjectStatus,
       createCategory,
       updateCategory,
       deleteCategory,
@@ -262,14 +344,23 @@ export function DataProvider({ children }) {
       createMessage,
       setMessageStatus,
       deleteMessage,
-      updateAdmin,
-      resetData,
     };
   }, [
-    db, toasts, toast, dismissToast, createProject, updateProject, deleteProject, setProjectStatus,
+    db, admin, toasts, toast, dismissToast, refresh, createProject, updateProject, deleteProject,
     createCategory, updateCategory, deleteCategory, createTool, updateTool, deleteTool,
-    createMessage, setMessageStatus, deleteMessage, updateAdmin, resetData,
+    createMessage, setMessageStatus, deleteMessage,
   ]);
+
+  if (status === "loading") return <Loader text="Loading your portfolio" />;
+  if (status === "error")
+    return (
+      <Loader text="Couldn't load the data">
+        <p className="loader__note">{loadError}</p>
+        <button type="button" className="btn btn--primary" onClick={load}>
+          Try again
+        </button>
+      </Loader>
+    );
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
