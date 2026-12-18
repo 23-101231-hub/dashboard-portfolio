@@ -1,0 +1,88 @@
+.settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.settings__form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 18px;
+}
+
+.settings__who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.settings__who strong {
+  display: block;
+  font-size: 15px;
+}
+
+.settings__who span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.settings__avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: var(--pink);
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 4px 4px 0 var(--lime);
+}
+
+.settings__note {
+  margin: 16px 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.settings__tables {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.settings__tables li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings__tables code {
+  display: block;
+  color: var(--lime);
+  font-size: 12px;
+}
+
+.settings__tables small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.settings__tables strong {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.settings__reset:hover {
+  border-color: var(--pink);
+  color: var(--pink);
+}
+
+@media (max-width: 900px) {
+  .settings {
+    grid-template-columns: 1fr;
+  }
+}
