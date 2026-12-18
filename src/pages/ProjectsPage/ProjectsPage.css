@@ -1,0 +1,26 @@
+.projects-page__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  max-width: 900px;
+  margin: 26px 0 14px;
+}
+
+.projects-page__count {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.projects-page__count em {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.projects-page__note {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}

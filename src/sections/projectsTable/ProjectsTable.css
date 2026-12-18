@@ -1,0 +1,97 @@
+.ptable {
+  overflow-x: auto;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+}
+
+.ptable table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+}
+
+.ptable th {
+  height: 52px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line-2);
+  color: #c9c6cf;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.ptable th:first-child,
+.ptable td:first-child {
+  padding-left: 16px;
+}
+
+.ptable td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.ptable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ptable tbody tr {
+  transition: background 0.15s;
+}
+
+.ptable tbody tr:hover {
+  background: #1b191f;
+}
+
+.ptable__thumb {
+  width: 62px;
+  height: 48px;
+  border: 1px solid var(--line-2);
+  object-fit: cover;
+}
+
+.ptable__title a {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ptable__title a:hover {
+  color: var(--lime);
+}
+
+.ptable__title small {
+  color: var(--dim);
+  font-size: 10px;
+}
+
+.ptable__cat,
+.ptable__date {
+  color: #d8d5de;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ptable__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 220px;
+}
+
+.ptable__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.ptable__actions .icon-btn {
+  width: 32px;
+  height: 32px;
+}
+
+.ptable__actions .icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
