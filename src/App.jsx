@@ -4,6 +4,7 @@ import DashboardLayout from "./components/dashboardLayout/DashboardLayout";
 import OverviewPage from "./pages/OverviewPage/OverviewPage";
 import ProjectsPage from "./pages/ProjectsPage/ProjectsPage";
 import ProjectFormPage from "./pages/ProjectFormPage/ProjectFormPage";
+import CategoriesPage from "./pages/CategoriesPage/CategoriesPage";
 import ErrorPage from "./pages/ErrorPage/ErrorPage";
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/projects/new" element={<ProjectFormPage />} />
             <Route path="/projects/:id/edit" element={<ProjectFormPage />} />
+            <Route path="/categories" element={<CategoriesPage />} />
             <Route path="*" element={<ErrorPage />} />
           </Route>
         </Routes>
