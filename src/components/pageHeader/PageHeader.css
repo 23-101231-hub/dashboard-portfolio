@@ -1,0 +1,26 @@
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 40px;
+  margin-bottom: 34px;
+}
+
+.page-header__title {
+  font-size: clamp(36px, 4.4vw, 46px);
+  line-height: 1;
+}
+
+.page-header__text {
+  margin: 14px 0 0;
+  color: #c9c6cf;
+  font-size: 13px;
+}
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 4px;
+}

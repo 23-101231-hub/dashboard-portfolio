@@ -1,0 +1,31 @@
+.status {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: #c9c6cf;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status--published,
+.status--read {
+  border-color: rgba(234, 255, 0, 0.45);
+  background: rgba(234, 255, 0, 0.1);
+  color: var(--lime);
+}
+
+.status--unread {
+  border-color: rgba(251, 4, 119, 0.55);
+  background: var(--pink-soft);
+  color: #ff4f9f;
+}
+
+.status--archived {
+  color: var(--muted);
+}
