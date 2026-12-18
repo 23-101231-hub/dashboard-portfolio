@@ -58,11 +58,9 @@ export default function MessagesPage() {
     setParams(next, { replace: key === "status" });
   };
 
-  // Opening an unread message marks it as read (UPDATE status = 'read').
   useEffect(() => {
     if (selected && selected.status === "unread") setMessageStatus(selected.id, "read");
     if (selected) detail.current?.focus({ preventScroll: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId]);
 
   const change = (status, text) => {

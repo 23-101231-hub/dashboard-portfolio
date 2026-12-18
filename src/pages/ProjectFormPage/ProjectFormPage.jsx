@@ -39,7 +39,6 @@ function validate(form, toolIds, projects, id) {
   return e;
 }
 
-// Keyed by id so moving from one project to another starts a fresh form.
 export default function ProjectFormPage() {
   const { id } = useParams();
   return <ProjectForm key={id || "new"} editId={id ? Number(id) : null} />;

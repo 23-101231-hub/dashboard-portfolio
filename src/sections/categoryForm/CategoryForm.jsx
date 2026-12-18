@@ -4,7 +4,6 @@ import { IconCheck } from "../../components/icons/Icons";
 import { useData } from "../../context/DataContext";
 import { slugify } from "../../utils/format";
 
-// Add / edit modal for one row of the categories table.
 export default function CategoryForm({ category, onClose }) {
   const { db, createCategory, updateCategory, toast } = useData();
   const [form, setForm] = useState({

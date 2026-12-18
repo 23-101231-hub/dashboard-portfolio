@@ -10,7 +10,7 @@ import "./CategoriesPage.css";
 
 export default function CategoriesPage() {
   const { db, projectCount, deleteCategory, toast } = useData();
-  const [editing, setEditing] = useState(null); // null | "new" | category
+  const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [moveTo, setMoveTo] = useState("");
 

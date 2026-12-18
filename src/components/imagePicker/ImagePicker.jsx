@@ -3,7 +3,6 @@ import { readImage } from "../../utils/format";
 import { IconImage, IconLink, IconUpload, IconX } from "../icons/Icons";
 import "./ImagePicker.css";
 
-// Upload a file or paste a URL. Calls onPick(url).
 export default function ImagePicker({ value, onPick, onClear, invalid, compact = false, label = "Upload image" }) {
   const input = useRef(null);
   const [url, setUrl] = useState("");

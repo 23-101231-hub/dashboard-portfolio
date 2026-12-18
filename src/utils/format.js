@@ -61,7 +61,6 @@ export function isUrl(value) {
   }
 }
 
-// Reads an image file and shrinks it so it fits in localStorage.
 export function readImage(file, max = 900) {
   return new Promise((resolve, reject) => {
     if (!file.type.startsWith("image/")) {

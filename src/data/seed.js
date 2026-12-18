@@ -1,7 +1,3 @@
-// Demo data that mirrors the database tables one-to-one.
-// Every array below is one table; every object is one row.
-// The content is taken from the live portfolio (faridarashad.com).
-
 const SITE = "https://faridarashad.com";
 
 export const admins = [
@@ -61,7 +57,6 @@ export const tools = [
   { id: 9, name: "Blender", slug: "blender", use_case: "3D modelling", color: "#f5792a" },
 ];
 
-// [id, title, slug, site path, category_id, platform, tagline, description, thumbnail, updated_at]
 const P = [
   [1, "Burger House", "burger-house", "1", 1, "Website", "See it. Feel it. Crave it. Order it.",
     "A website for Burger House, a burger restaurant. The home page puts a single burger in the spotlight on a black table and invites the visitor to click and see what's inside.",
@@ -156,7 +151,6 @@ export const projects = P.map(([id, title, slug, path, category_id, platform, ta
   };
 });
 
-// project_id -> gallery images shown on the project page of the website
 const G = {
   1: ["site-1"],
   2: ["site-2"],
@@ -207,7 +201,6 @@ Object.entries(G).forEach(([pid, list]) => {
   });
 });
 
-// Tools per category, the same defaults the website shows on each case study
 const TOOLS_BY_CATEGORY = { 1: [1], 2: [3, 2], 3: [2], 4: [9] };
 const EXTRA = { 6: [7, 8], 8: [7] };
 
@@ -293,7 +286,6 @@ export const contact_messages = [
   },
 ];
 
-// Optional table: an audit log that feeds "Recent activity".
 export const activity_log = [
   { id: 1, admin_id: 1, action: "updated", entity: "project", entity_id: 1, label: "Burger House", created_at: "2026-12-14T16:20:00Z" },
   { id: 2, admin_id: 1, action: "published", entity: "project", entity_id: 2, label: "APEX Cairo 2026", created_at: "2026-12-12T11:05:00Z" },

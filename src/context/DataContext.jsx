@@ -1,10 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import seed from "../data/seed";
 
-// All CRUD for the dashboard lives here. Each function changes one or more
-// "tables" the same way the SQL would, so swapping this file for Supabase
-// calls later keeps the pages untouched.
-
 const KEY = "fofa-admin-data-v1";
 const DataContext = createContext(null);
 
@@ -17,7 +13,7 @@ function load() {
     const saved = JSON.parse(localStorage.getItem(KEY));
     if (saved && saved.projects) return saved;
   } catch {
-    /* ignore broken data */
+    return clone(seed);
   }
   return clone(seed);
 }
@@ -38,7 +34,7 @@ export function DataProvider({ children }) {
     try {
       localStorage.setItem(KEY, JSON.stringify(db));
     } catch {
-      /* storage full: keep working in memory */
+      return;
     }
   }, [db]);
 
@@ -51,7 +47,6 @@ export function DataProvider({ children }) {
 
   const dismissToast = useCallback((id) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 
-  // ---------- projects ----------
   const saveProjectRows = (d, projectId, toolIds, images) => {
     const project_tools = [
       ...d.project_tools.filter((pt) => pt.project_id !== projectId),
@@ -101,7 +96,6 @@ export function DataProvider({ children }) {
     });
   }, []);
 
-  // ON DELETE CASCADE: images and tool links go with the project.
   const deleteProject = useCallback((id) => {
     setDb((d) => {
       const p = d.projects.find((x) => x.id === id);
@@ -126,7 +120,6 @@ export function DataProvider({ children }) {
     });
   }, []);
 
-  // ---------- categories ----------
   const createCategory = useCallback((data) => {
     setDb((d) => {
       const id = nextId(d.categories);
@@ -146,7 +139,6 @@ export function DataProvider({ children }) {
     }));
   }, []);
 
-  // ON DELETE RESTRICT: projects must be moved to another category first.
   const deleteCategory = useCallback((id, moveToId) => {
     setDb((d) => {
       const c = d.categories.find((x) => x.id === id);
@@ -163,7 +155,6 @@ export function DataProvider({ children }) {
     });
   }, []);
 
-  // ---------- tools ----------
   const createTool = useCallback((data) => {
     setDb((d) => {
       const id = nextId(d.tools);
@@ -191,7 +182,6 @@ export function DataProvider({ children }) {
     });
   }, []);
 
-  // ---------- contact messages ----------
   const createMessage = useCallback((data) => {
     setDb((d) => {
       const id = nextId(d.contact_messages);
@@ -231,7 +221,6 @@ export function DataProvider({ children }) {
     });
   }, []);
 
-  // ---------- admin ----------
   const updateAdmin = useCallback((data) => {
     setDb((d) => ({ ...d, admins: d.admins.map((a) => (a.id === 1 ? { ...a, ...data } : a)) }));
   }, []);

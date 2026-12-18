@@ -3,8 +3,6 @@ import Modal from "../../components/modal/Modal";
 import { IconMail } from "../../components/icons/Icons";
 import { useData } from "../../context/DataContext";
 
-// The same three fields as the "Let's Talk" form on faridarashad.com/contact.
-// Submitting it inserts one row into contact_messages with status "unread".
 export default function NewMessageForm({ onClose }) {
   const { createMessage, toast } = useData();
   const [form, setForm] = useState({ name: "", email: "", message: "" });

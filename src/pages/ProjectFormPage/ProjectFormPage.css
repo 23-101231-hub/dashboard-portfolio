@@ -45,7 +45,6 @@
   line-height: 1.5;
 }
 
-/* gallery */
 .pform__gallery {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -89,7 +88,6 @@
   grid-column: 1 / -1;
 }
 
-/* publish */
 .pform__status {
   display: flex;
   flex-direction: column;
@@ -190,7 +188,6 @@
   padding-top: 16px;
 }
 
-/* tools */
 .pform__tools {
   display: flex;
   flex-wrap: wrap;
