@@ -1,0 +1,48 @@
+.activity {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity__row {
+  display: flex;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.activity__row:last-child {
+  border-bottom: 0;
+}
+
+.activity__icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  background: var(--pink-soft);
+  color: var(--pink);
+}
+
+.activity__icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.activity p {
+  margin: 0 0 4px;
+  color: #d8d5de;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.activity strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.activity small {
+  color: var(--muted);
+  font-size: 10px;
+}

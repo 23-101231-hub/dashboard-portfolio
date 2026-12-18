@@ -1,0 +1,10 @@
+.quick {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+}
+
+.quick .btn {
+  height: 44px;
+}

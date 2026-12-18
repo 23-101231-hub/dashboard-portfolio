@@ -1,0 +1,40 @@
+.dist {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 18px 0 0;
+  list-style: none;
+}
+
+.dist__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 9px;
+}
+
+.dist__name,
+.dist__count {
+  font-size: 11px;
+}
+
+.dist__row:hover .dist__name {
+  color: var(--lime);
+}
+
+.dist__track {
+  grid-column: 1 / -1;
+  height: 6px;
+  background: #26232b;
+}
+
+.dist__bar {
+  display: block;
+  height: 100%;
+  background: var(--pink);
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dist__bar--lime {
+  background: var(--lime);
+}
