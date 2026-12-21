@@ -78,3 +78,17 @@
 .case__state.is-written {
   color: var(--lime);
 }
+
+.cases__hint {
+  margin: 12px 0 24px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cases__pick {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}

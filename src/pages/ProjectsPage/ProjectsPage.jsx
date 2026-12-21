@@ -73,7 +73,6 @@ export default function ProjectsPage() {
           {rows.length} {rows.length === 1 ? "project" : "projects"}
           {rows.length !== db.projects.length && <em> of {db.projects.length}</em>}
         </span>
-        <span className="projects-page__note">Frontend demo data • Stored locally</span>
       </div>
 
       <ProjectsTable rows={rows} onView={setViewing} onDelete={setDeleting} />

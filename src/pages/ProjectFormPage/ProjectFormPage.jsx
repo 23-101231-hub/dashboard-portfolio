@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import PageHeader from "../../components/pageHeader/PageHeader";
 import Panel from "../../components/panel/Panel";
 import ImagePicker from "../../components/imagePicker/ImagePicker";
 import { ConfirmDialog } from "../../components/modal/Modal";
-import { IconArrowLeft, IconCheck, IconTrash, IconX } from "../../components/icons/Icons";
+import { IconArrowLeft, IconCheck, IconTrash, IconX, IconFile } from "../../components/icons/Icons";
 import { useData } from "../../context/DataContext";
-import { formatDateTime, isUrl, slugify } from "../../utils/format";
+import { formatDateTime, isUrl, slugify, siteSlug } from "../../utils/format";
 import ErrorPage from "../ErrorPage/ErrorPage";
 import { WORK_TABS, workTab } from "../../data/workTabs";
 import "./ProjectFormPage.css";
@@ -47,6 +47,8 @@ export default function ProjectFormPage() {
 
 function ProjectForm({ editId }) {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const thenCase = !editId && params.has("case-study");
   const { db, toolsFor, imagesFor, createProject, updateProject, deleteProject, toast } = useData();
   const existing = editId ? db.projects.find((p) => p.id === editId) : null;
 
@@ -106,7 +108,7 @@ function ProjectForm({ editId }) {
         await createProject(data, toolIds, images);
         toast(`"${data.title}" was added${data.status === "published" ? " and published" : " as a draft"}.`);
       }
-      navigate("/projects");
+      navigate(thenCase ? `/case-studies/${siteSlug(data)}` : "/projects");
     } catch {
       setSaving(false);
     }
@@ -142,9 +144,17 @@ function ProjectForm({ editId }) {
         text={
           existing
             ? `Editing "${existing.title}" · last updated ${formatDateTime(existing.updated_at)}`
-            : "Fill in the details. Published projects appear on faridarashad.com."
+            : thenCase
+              ? "Fill in the details and save. The case study opens next."
+              : "Fill in the details. Published projects appear on faridarashad.com."
         }
-      />
+      >
+        {existing && (
+          <Link to={`/case-studies/${siteSlug(existing)}`} className="btn">
+            <IconFile /> Case study
+          </Link>
+        )}
+      </PageHeader>
 
       <form className="pform" onSubmit={submit} noValidate ref={formRef}>
         <div className="pform__main">
