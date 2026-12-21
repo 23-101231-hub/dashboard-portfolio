@@ -1,0 +1,80 @@
+.cases__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.cases__filter {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-2);
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cases__filter:hover {
+  color: #fff;
+}
+
+.cases__filter[aria-pressed="true"] {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+.cases {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.case:hover {
+  border-color: var(--muted);
+}
+
+.case img,
+.case__noimg {
+  width: 84px;
+  height: 60px;
+  flex: none;
+  background: var(--panel-2);
+  object-fit: cover;
+}
+
+.case__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.case__info strong {
+  display: block;
+  font-size: 14px;
+}
+
+.case__info span,
+.case__state {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.case__state {
+  white-space: nowrap;
+}
+
+.case__state.is-written {
+  color: var(--lime);
+}
