@@ -159,7 +159,7 @@ function Control({ field, id, value, error, path, errors, onChange }) {
       );
     case "select":
     case "category": {
-      const options = field.type === "category" ? db.categories.map((c) => [c.name, c.name]) : field.options;
+      const options = field.type === "category" ? [...db.categories.map((c) => [c.name, c.name]), ["All", "All projects"]] : field.options;
       const known = options.some(([v]) => v === value);
       return (
         <select {...props} className={`select ${error ? "is-invalid" : ""}`} value={value ?? ""} onChange={(e) => onChange(e.target.value)}>

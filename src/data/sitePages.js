@@ -120,10 +120,10 @@ export const SITE_PAGES = [
     slug: "work",
     label: "Work",
     path: "/work",
-    text: "The projects on this page come from Projects, and the tabs come from Categories.",
+    text: "The projects on this page come from Projects, and the tabs come from Work categories.",
     links: [
       ["/projects", "Edit projects"],
-      ["/categories", "Edit categories"],
+      ["/categories", "Edit work categories"],
     ],
     groups: [
       {
@@ -137,10 +137,11 @@ export const SITE_PAGES = [
   },
   {
     slug: "categories",
-    label: "Categories wheel",
+    label: "Wheel categories",
     path: "/categories",
-    text: "The words on the wheel and the projects each one opens.",
-    links: [["/categories", "Edit categories"]],
+    eyebrow: "Categories page",
+    text: "The words on the wheel in the Categories page. Changing them doesn't change the Work page.",
+    links: [["/categories", "Work categories"]],
     groups: [
       {
         title: "Wheel",
@@ -148,10 +149,10 @@ export const SITE_PAGES = [
           items(
             "items",
             "Words on the wheel",
-            "Word",
+            "Category",
             [
-              text("name", "Word", required),
-              { key: "category", label: "Opens category", type: "category", ...required },
+              text("name", "Name", required),
+              { key: "category", label: "When clicked, open", type: "category", ...required },
               text("group", "Only this group", { hint: "Optional: Websites, Mobile Apps, Smart TV or Smart Watch." }),
             ],
             { min: 2 }

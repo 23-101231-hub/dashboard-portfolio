@@ -175,5 +175,12 @@ export const IconShare = make(
     <path d="m8.2 10.8 7.1-4.100M8.2 13.200l7.1 4.1" />
   </>
 );
+export const IconWheel = make(
+  <>
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="12" cy="12" r="2.5" />
+    <path d="M12 3.5v6M12 14.5v6M3.5 12h6M14.5 12h6" />
+  </>
+);
 export const IconFile = make(<path d="M14 3H5.500v18h13V7.500L14 3Zm0 0v4.500h4.500M9 12.500h6M9 16.500h6" />);
 export const IconCollapse = make(<path d="M3.5 4.500h17v15h-17zM9 4.500v15M16 9.5 13.5 12l2.5 2.5" />);

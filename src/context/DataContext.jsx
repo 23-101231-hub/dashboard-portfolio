@@ -87,12 +87,12 @@ async function storeUploads(value, folder) {
   return value;
 }
 
-async function updateWheel(change) {
+async function relinkWheel(before, after) {
   const { data, error } = await supabase.from("site_pages").select("content").eq("slug", "categories").maybeSingle();
   if (error) throw error;
   const content = pageContent(findPage("categories"), data?.content);
-  const items = change(content.items);
-  if (JSON.stringify(items) === JSON.stringify(content.items)) return;
+  if (!content.items.some((i) => i.category === before)) return;
+  const items = content.items.map((i) => (i.category === before ? { ...i, category: after } : i));
   must(await supabase.from("site_pages").upsert({ slug: "categories", content: { ...content, items }, updated_at: new Date().toISOString() }));
 }
 
@@ -245,7 +245,6 @@ export function DataProvider({ children }) {
             .select("category_id")
             .single()
         );
-        await updateWheel((items) => (items.some((i) => i.category === data.name) ? items : [...items, { name: data.name, category: data.name, group: "" }]));
         await log("created", "category", created.category_id, data.name);
       }),
     [run, db.categories.length, log]
@@ -256,10 +255,7 @@ export function DataProvider({ children }) {
       run(async () => {
         const before = db.categories.find((c) => c.id === id)?.name;
         must(await supabase.from("categories").update(data).eq("category_id", id));
-        if (before && before !== data.name)
-          await updateWheel((items) =>
-            items.map((i) => (i.category === before ? { ...i, category: data.name, name: i.name === before ? data.name : i.name } : i))
-          );
+        if (before && before !== data.name) await relinkWheel(before, data.name);
         await log("edited", "category", id, data.name);
       }),
     [run, db.categories, log]
@@ -271,7 +267,6 @@ export function DataProvider({ children }) {
         const c = db.categories.find((x) => x.id === id);
         if (moveToId) must(await supabase.from("projects").update({ category_id: moveToId }).eq("category_id", id));
         must(await supabase.from("categories").delete().eq("category_id", id));
-        if (c) await updateWheel((items) => items.filter((i) => i.category !== c.name));
         await log("deleted", "category", null, c ? c.name : "Category");
       }),
     [run, db.categories, log]

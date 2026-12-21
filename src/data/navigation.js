@@ -1,6 +1,6 @@
 import {
   IconAward, IconFile, IconFlow, IconFolder, IconGrid, IconHelp, IconImage, IconInbox,
-  IconLayers, IconSettings, IconShare, IconStar, IconTag, IconUser, IconWrench,
+  IconLayers, IconSettings, IconShare, IconStar, IconTag, IconUser, IconWheel, IconWrench,
 } from "../components/icons/Icons";
 import { SITE_PAGES } from "./sitePages";
 
@@ -10,7 +10,8 @@ export const NAV_GROUPS = [
     items: [
       { to: "/", label: "Overview", icon: IconGrid, end: true },
       { to: "/projects", label: "Projects", icon: IconFolder },
-      { to: "/categories", label: "Categories", icon: IconTag },
+      { to: "/categories", label: "Work categories", icon: IconTag },
+      { to: "/pages/categories", label: "Wheel categories", icon: IconWheel },
       { to: "/messages", label: "Messages", icon: IconInbox, badge: true },
       { to: "/media", label: "Media library", icon: IconImage },
       { to: "/case-studies", label: "Case studies", icon: IconFile },
