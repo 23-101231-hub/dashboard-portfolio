@@ -41,7 +41,10 @@ export default function CategoriesPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Organize your work" title="Categories" text="The filters visitors use on the Work page of your portfolio.">
+      <PageHeader eyebrow="Organize your work" title="Categories" text="They show as tabs on the Work page and as words on the Categories page.">
+        <Link to="/pages/categories" className="btn">
+          Edit the wheel
+        </Link>
         <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
           <IconPlus /> Add category
         </button>
