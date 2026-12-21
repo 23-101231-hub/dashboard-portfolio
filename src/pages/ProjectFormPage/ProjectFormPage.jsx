@@ -8,6 +8,7 @@ import { IconArrowLeft, IconCheck, IconTrash, IconX } from "../../components/ico
 import { useData } from "../../context/DataContext";
 import { formatDateTime, isUrl, slugify } from "../../utils/format";
 import ErrorPage from "../ErrorPage/ErrorPage";
+import { WORK_TABS, workTab } from "../../data/workTabs";
 import "./ProjectFormPage.css";
 
 const EMPTY = {
@@ -93,6 +94,7 @@ function ProjectForm({ editId }) {
       tagline: form.tagline.trim(),
       description: form.description.trim(),
       category_id: form.category_id,
+      platform: hasTabs ? tab : form.platform.trim(),
     };
     delete data.id;
     setSaving(true);
@@ -122,6 +124,9 @@ function ProjectForm({ editId }) {
       setConfirmDelete(false);
     }
   };
+
+  const hasTabs = db.categories.find((c) => c.id === form.category_id)?.slug === "ux-ui";
+  const tab = workTab(form.platform);
 
   const err = (key) => shown[key] && <p className="field__error">{shown[key]}</p>;
   const cls = (base, key) => `${base} ${shown[key] ? "is-invalid" : ""}`;
@@ -187,9 +192,21 @@ function ProjectForm({ editId }) {
 
               <div className="field">
                 <label className="field__label" htmlFor="platform">
-                  Platform / type
+                  {hasTabs ? "Tab on the Work page" : "Platform / type"}
                 </label>
-                <input id="platform" className="input" value={form.platform} onChange={set("platform")} placeholder="Website, Mobile app, Poster…" />
+                {hasTabs ? (
+                  <select id="platform" className="select" value={tab} onChange={set("platform")}>
+                    <option value="">No tab, only in All</option>
+                    {tab && !WORK_TABS.includes(tab) && <option value={tab}>{tab}</option>}
+                    {WORK_TABS.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input id="platform" className="input" value={form.platform} onChange={set("platform")} placeholder="Poster, Print, Product render…" />
+                )}
               </div>
 
               <div className="field">
