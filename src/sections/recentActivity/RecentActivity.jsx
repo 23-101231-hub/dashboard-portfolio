@@ -1,10 +1,10 @@
 import Panel from "../../components/panel/Panel";
-import { IconInbox, IconPencil, IconSparkle, IconTag, IconTrash, IconWrench } from "../../components/icons/Icons";
+import { IconInbox, IconLink, IconPencil, IconSparkle, IconTag, IconTrash, IconWrench } from "../../components/icons/Icons";
 import { useData } from "../../context/DataContext";
 import { timeAgo } from "../../utils/format";
 import "./RecentActivity.css";
 
-const ICON = { project: IconPencil, category: IconTag, tool: IconWrench, message: IconInbox };
+const ICON = { project: IconPencil, category: IconTag, tool: IconWrench, message: IconInbox, page: IconLink };
 
 function sentence(a) {
   if (a.entity === "message") {
@@ -29,7 +29,7 @@ export default function RecentActivity({ limit = 4 }) {
       {list.length === 0 && <p className="empty">Nothing yet.</p>}
       <ul className="activity">
         {list.map((a) => {
-          const Icon = a.action === "deleted" ? IconTrash : a.action === "published" || a.action === "created" ? IconSparkle : ICON[a.entity];
+          const Icon = a.action === "deleted" ? IconTrash : a.action === "published" || a.action === "created" ? IconSparkle : ICON[a.entity] || IconPencil;
           return (
             <li key={a.id} className="activity__row">
               <span className="activity__icon">
