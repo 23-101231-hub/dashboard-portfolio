@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import Sidebar, { NAV } from "../sidebar/Sidebar";
+import Sidebar from "../sidebar/Sidebar";
+import { NAV } from "../../data/navigation";
 import { SITE_PAGES } from "../../data/sitePages";
 import Topbar from "../topbar/Topbar";
 import Toasts from "../toast/Toast";
@@ -18,7 +19,13 @@ function titleFor(pathname) {
 export default function DashboardLayout() {
   const { pathname } = useLocation();
   const [menu, setMenu] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem("sidebar") === "collapsed");
   const title = titleFor(pathname);
+
+  const toggleSidebar = () => {
+    localStorage.setItem("sidebar", collapsed ? "open" : "collapsed");
+    setCollapsed(!collapsed);
+  };
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -26,8 +33,8 @@ export default function DashboardLayout() {
   }, [pathname, title]);
 
   return (
-    <div className="layout">
-      <Sidebar open={menu} onClose={() => setMenu(false)} />
+    <div className={`layout ${collapsed ? "is-collapsed" : ""}`}>
+      <Sidebar open={menu} onClose={() => setMenu(false)} collapsed={collapsed} onCollapse={toggleSidebar} />
       <div className="layout__main">
         <Topbar title={title} onMenu={() => setMenu(true)} />
         <main className="layout__content">

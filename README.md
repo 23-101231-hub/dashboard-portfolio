@@ -22,8 +22,9 @@ src/
   utils/format.js         dates, slugs, image resize helper
   components/             reusable UI: sidebar, topbar, modal, toast, panel, statCard, statusBadge, imagePicker, icons
   sections/               page sections: recentProjects, projectsTable, projectsFilters, categoryForm, ...
-  pages/                  LoginPage, OverviewPage, ProjectsPage, ProjectFormPage, CategoriesPage, ToolsPage, MessagesPage, SitePage (website page editor), SettingsPage, ErrorPage
+  pages/                  LoginPage, OverviewPage, ProjectsPage, ProjectFormPage, CategoriesPage, ToolsPage, MessagesPage, MediaPage, CaseStudiesPage, CaseStudyPage, SitePage (website page editor), SettingsPage, ErrorPage
 public/projects/          project thumbnails + gallery images
+supabase/media-library.sql lets admins list and delete uploads
 supabase/site-pages.sql   website pages table + the text of every page
 supabase/real-content.sql schema changes + the website's real content
 ```
@@ -32,7 +33,7 @@ supabase/real-content.sql schema changes + the website's real content
 
 `admins`, `categories`, `projects`, `project_images`, `tools`, `project_tools` (junction), `contact_messages`, `site_pages`, `activity_log`.
 
-`site_pages` has one row per website page. Its fields are listed in `src/data/sitePages.js`.
+`site_pages` has one row per website page, plus one `case-<project>` row for each edited case study. Its fields are listed in `src/data/sitePages.js`.
 
 Row-level security: visitors can read published projects and send contact messages; only admins can create, edit and delete.
 

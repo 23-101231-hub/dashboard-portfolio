@@ -9,6 +9,9 @@ import OverviewPage from "./pages/OverviewPage/OverviewPage";
 import ProjectsPage from "./pages/ProjectsPage/ProjectsPage";
 import ProjectFormPage from "./pages/ProjectFormPage/ProjectFormPage";
 import CategoriesPage from "./pages/CategoriesPage/CategoriesPage";
+import CaseStudiesPage from "./pages/CaseStudiesPage/CaseStudiesPage";
+import CaseStudyPage from "./pages/CaseStudyPage/CaseStudyPage";
+import MediaPage from "./pages/MediaPage/MediaPage";
 import SitePage from "./pages/SitePage/SitePage";
 import ToolsPage from "./pages/ToolsPage/ToolsPage";
 import MessagesPage from "./pages/MessagesPage/MessagesPage";
@@ -38,6 +41,9 @@ export default function App() {
               <Route path="/projects/new" element={<ProjectFormPage />} />
               <Route path="/projects/:id/edit" element={<ProjectFormPage />} />
               <Route path="/categories" element={<CategoriesPage />} />
+              <Route path="/case-studies" element={<CaseStudiesPage />} />
+              <Route path="/case-studies/:slug" element={<CaseStudyPage />} />
+              <Route path="/media" element={<MediaPage />} />
               <Route path="/pages/:slug" element={<SitePage />} />
               <Route path="/tools" element={<ToolsPage />} />
               <Route path="/messages" element={<MessagesPage />} />
