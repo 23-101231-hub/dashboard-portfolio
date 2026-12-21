@@ -25,13 +25,14 @@ const EMPTY = {
   featured: false,
 };
 
-function validate(form, toolIds, projects, id) {
+function validate(form, toolIds, projects, id, needsTab) {
   const e = {};
   if (!form.title.trim()) e.title = "Give the project a title.";
   else if (form.title.trim().length < 2) e.title = "The title is too short.";
   if (!form.slug) e.slug = "The slug is needed for the project's URL.";
   else if (projects.some((p) => p.slug === form.slug && p.id !== id)) e.slug = "Another project already uses this slug.";
   if (!form.category_id) e.category_id = "Choose a category.";
+  if (needsTab && !form.platform.trim()) e.platform = "Choose where it shows on the Work page.";
   if (form.description.trim().length < 20) e.description = "Write at least 20 characters about the project.";
   if (!form.thumbnail_url) e.thumbnail_url = "Add a thumbnail image.";
   if (toolIds.length === 0) e.tools = "Pick at least one tool.";
@@ -63,7 +64,10 @@ function ProjectForm({ editId }) {
   const [leaving, setLeaving] = useState(false);
   const formRef = useRef(null);
 
-  const liveErrors = useMemo(() => (tried ? validate(form, toolIds, db.projects, editId) : {}), [tried, form, toolIds, db.projects, editId]);
+  const hasTabs = db.categories.find((c) => c.id === form.category_id)?.slug === "ux-ui";
+  const tab = workTab(form.platform);
+
+  const liveErrors = useMemo(() => (tried ? validate(form, toolIds, db.projects, editId, hasTabs) : {}), [tried, form, toolIds, db.projects, editId, hasTabs]);
   const shown = tried ? liveErrors : errors;
 
   if (editId && !existing) return leaving ? null : <ErrorPage message="This project doesn't exist or was deleted." />;
@@ -81,7 +85,7 @@ function ProjectForm({ editId }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    const found = validate(form, toolIds, db.projects, editId);
+    const found = validate(form, toolIds, db.projects, editId, hasTabs);
     setTried(true);
     setErrors(found);
     const count = Object.keys(found).length;
@@ -126,9 +130,6 @@ function ProjectForm({ editId }) {
       setConfirmDelete(false);
     }
   };
-
-  const hasTabs = db.categories.find((c) => c.id === form.category_id)?.slug === "ux-ui";
-  const tab = workTab(form.platform);
 
   const err = (key) => shown[key] && <p className="field__error">{shown[key]}</p>;
   const cls = (base, key) => `${base} ${shown[key] ? "is-invalid" : ""}`;
@@ -202,11 +203,17 @@ function ProjectForm({ editId }) {
 
               <div className="field">
                 <label className="field__label" htmlFor="platform">
-                  {hasTabs ? "Tab on the Work page" : "Platform / type"}
+                  {hasTabs ? (
+                    <>
+                      Tab on the Work page <b>*</b>
+                    </>
+                  ) : (
+                    "Platform / type"
+                  )}
                 </label>
                 {hasTabs ? (
-                  <select id="platform" className="select" value={tab} onChange={set("platform")}>
-                    <option value="">No tab, only in All</option>
+                  <select id="platform" className={cls("select", "platform")} value={tab} onChange={set("platform")}>
+                    <option value="">Choose a tab</option>
                     {tab && !WORK_TABS.includes(tab) && <option value={tab}>{tab}</option>}
                     {WORK_TABS.map((t) => (
                       <option key={t} value={t}>
@@ -217,6 +224,7 @@ function ProjectForm({ editId }) {
                 ) : (
                   <input id="platform" className="input" value={form.platform} onChange={set("platform")} placeholder="Poster, Print, Product render…" />
                 )}
+                {err("platform")}
               </div>
 
               <div className="field">
