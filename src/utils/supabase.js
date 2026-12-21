@@ -13,7 +13,7 @@ export function imageUrl(path) {
   if (!path) return "";
   if (/^(https?:|data:|blob:|\/)/.test(path)) return path;
   if (path.startsWith("uploads/")) return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-  return `/${path}`;
+  return `/images/${path}`;
 }
 
 export async function uploadImage(dataUrl, folder) {

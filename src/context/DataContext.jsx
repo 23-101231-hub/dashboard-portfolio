@@ -73,7 +73,7 @@ const storedPath = async (url, folder) => {
   if (url.startsWith("data:")) return uploadImage(url, folder);
   const marker = "/storage/v1/object/public/portfolio/";
   if (url.includes(marker)) return url.split(marker)[1];
-  return url.replace(/^\//, "");
+  return url.replace(/^\/(images\/)?/, "");
 };
 
 async function storeUploads(value, folder) {

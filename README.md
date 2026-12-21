@@ -23,7 +23,7 @@ src/
   components/             reusable UI: sidebar, topbar, modal, toast, panel, statCard, statusBadge, imagePicker, icons
   sections/               page sections: recentProjects, projectsTable, projectsFilters, categoryForm, ...
   pages/                  LoginPage, OverviewPage, ProjectsPage, ProjectFormPage, CategoriesPage, ToolsPage, MessagesPage, MediaPage, CaseStudiesPage, CaseStudyPage, SitePage (website page editor), SettingsPage, ErrorPage
-public/projects/          project thumbnails + gallery images
+public/images/projects/   project thumbnails + gallery images
 supabase/media-library.sql lets admins list and delete uploads
 supabase/site-pages.sql   website pages table + the text of every page
 supabase/real-content.sql schema changes + the website's real content
@@ -42,3 +42,7 @@ Row-level security: visitors can read published projects and send contact messag
 - Opening an unread message sets its status to `read`.
 
 New images are uploaded to the public `portfolio` storage bucket.
+
+## Deploy
+
+`npm run build`, then upload everything inside `dist/` to the `admin` subdomain folder on the server. `public/.htaccess` sends every route to `index.html`.
