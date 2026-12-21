@@ -48,7 +48,9 @@
     "cardCreative": "Creative Director",
     "cardSystem": "Brand System",
     "cardCoding": "Coding",
-    "cardReels": "Reels"
+    "cardReels": "Reels",
+    "servicesTitle": "Services",
+    "serviceCards": []
   },
   "about": {
     "heroTitle": "PORTFOLIO",
@@ -444,5 +446,13 @@
     "linkedinText": "in/farida-rashad",
     "credit": "Farida Rashad - Portfolio 2026",
     "sitemapLabel": "Site map"
+  },
+  "certifications": {
+    "items": []
+  },
+  "faq": {
+    "title": "Questions?",
+    "accent": "Answers.",
+    "items": []
   }
 }

@@ -140,3 +140,40 @@ export const IconAlert = make(
   </>
 );
 export const IconReset = make(<path d="M4 4v6h6M4.5 15a8 8 0 1 0 1.9-8.3L4 10" />);
+export const IconStar = make(<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8L12 3.5Z" />);
+export const IconLayers = make(<path d="m12 3.5 9 5-9 5-9-5 9-5ZM3 12.5l9 5 9-5M3 16.5l9 4.5 9-4.5" />);
+export const IconFlow = make(
+  <>
+    <rect x="3" y="3.5" width="6.5" height="6.5" />
+    <rect x="14.5" y="14" width="6.5" height="6.5" />
+    <path d="M6.25 10v7.25h8.25" />
+  </>
+);
+export const IconUser = make(
+  <>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 20.5c.6-4 3.8-6 8-6s7.4 2 8 6" />
+  </>
+);
+export const IconAward = make(
+  <>
+    <circle cx="12" cy="9" r="5.5" />
+    <path d="M8.5 13.5 7 21l5-2.500L17 21l-1.5-7.5" />
+  </>
+);
+export const IconHelp = make(
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.5 9.500a2.5 2.5 0 1 1 3.7 2.200c-.8.4-1.2.9-1.2 1.800M12 16.700v.1" />
+  </>
+);
+export const IconShare = make(
+  <>
+    <circle cx="6" cy="12" r="2.5" />
+    <circle cx="17.5" cy="5.5" r="2.5" />
+    <circle cx="17.5" cy="18.5" r="2.5" />
+    <path d="m8.2 10.8 7.1-4.100M8.2 13.200l7.1 4.1" />
+  </>
+);
+export const IconFile = make(<path d="M14 3H5.500v18h13V7.500L14 3Zm0 0v4.500h4.500M9 12.500h6M9 16.500h6" />);
+export const IconCollapse = make(<path d="M3.5 4.500h17v15h-17zM9 4.500v15M16 9.5 13.5 12l2.5 2.5" />);

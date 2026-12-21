@@ -1,6 +1,7 @@
 import ImagePicker from "../../components/imagePicker/ImagePicker";
 import { IconArrowLeft, IconArrowRight, IconPlus, IconTrash, IconUpload, IconX } from "../../components/icons/Icons";
 import { useData } from "../../context/DataContext";
+import { siteSlug } from "../../utils/format";
 import { imageUrl } from "../../utils/supabase";
 import "./ContentFields.css";
 
@@ -71,7 +72,6 @@ function ItemsField({ field, value, path, errors, onChange }) {
 
 function ProjectsField({ id, value, onChange }) {
   const { db } = useData();
-  const siteSlug = (p) => (p.live_url || "").match(/\/work\/([^/?#]+)/)?.[1] || p.slug;
   const published = db.projects.filter((p) => p.status === "published");
   const bySlug = Object.fromEntries(db.projects.map((p) => [siteSlug(p), p]));
   const left = published.filter((p) => !value.includes(siteSlug(p)));
@@ -175,7 +175,7 @@ function Control({ field, id, value, error, path, errors, onChange }) {
     case "image":
       return (
         <>
-          {!value && <p className="field__hint">Using the original image from the website.</p>}
+          {!value && !field.optional && <p className="field__hint">Using the original image from the website.</p>}
           <ImagePicker compact keepPng value={imageUrl(value)} onPick={onChange} onClear={() => onChange("")} label="Upload a new image" />
         </>
       );

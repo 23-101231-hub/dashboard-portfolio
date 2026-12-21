@@ -1,10 +1,10 @@
 import defaults from "./siteContent.json";
 
-const text = (key, label, extra) => ({ key, label, type: "text", ...extra });
-const area = (key, label, extra) => ({ key, label, type: "area", wide: true, ...extra });
-const lines = (key, label, extra) => ({ key, label, type: "lines", wide: true, ...extra });
+export const text = (key, label, extra) => ({ key, label, type: "text", ...extra });
+export const area = (key, label, extra) => ({ key, label, type: "area", wide: true, ...extra });
+export const lines = (key, label, extra) => ({ key, label, type: "lines", wide: true, ...extra });
 const image = (key, label, extra) => ({ key, label, type: "image", wide: true, ...extra });
-const items = (key, label, noun, fields, extra) => ({ key, label, noun, fields, type: "items", wide: true, ...extra });
+export const items = (key, label, noun, fields, extra) => ({ key, label, noun, fields, type: "items", wide: true, ...extra });
 const required = { required: true };
 
 const TONES = [
@@ -22,6 +22,7 @@ export const SITE_PAGES = [
     label: "Home",
     path: "/home",
     text: "The opening words, the selected projects and the “Made lately” wheel.",
+    links: [["/pages/services", "Edit services"]],
     groups: [
       {
         title: "Opening",
@@ -29,7 +30,6 @@ export const SITE_PAGES = [
           text("heroLine1", "Title, first line", required),
           text("heroLine2", "Title, lime word", required),
           text("heroSub", "Subtitle", { wide: true }),
-          lines("services", "Services"),
         ],
       },
       {
@@ -68,7 +68,7 @@ export const SITE_PAGES = [
   },
   {
     slug: "about",
-    label: "About",
+    label: "Profile & About",
     path: "/about",
     text: "The hero with your photo, the projects ribbon and your roles.",
     groups: [
@@ -186,8 +186,11 @@ export const SITE_PAGES = [
     slug: "skills",
     label: "Skills",
     path: "/skills",
-    text: "Your skills, how you work and the toolbox. The apps in the toolbox come from Tools.",
-    links: [["/tools", "Edit tools"]],
+    text: "Your skills and the toolbox. The apps in the toolbox come from Tools.",
+    links: [
+      ["/tools", "Edit tools"],
+      ["/pages/workflow", "Edit workflow"],
+    ],
     groups: [
       {
         title: "Skill set",
@@ -197,15 +200,6 @@ export const SITE_PAGES = [
           text("heroSub", "Subtitle"),
           text("countLabel", "Word after the number"),
           lines("skills", "Skills", { ...required, hint: "One per line. The contact page brief uses this list too." }),
-        ],
-      },
-      {
-        title: "How I work",
-        fields: [
-          text("processTitle", "Title"),
-          text("processAccent", "Title, lime word"),
-          text("processSub", "Subtitle", { wide: true }),
-          items("steps", "Steps", "Step", [text("title", "Name", required), { key: "tone", label: "Colour", type: "select", options: TONES }, area("text", "Text")], { min: 1, max: 8 }),
         ],
       },
       {
@@ -225,6 +219,7 @@ export const SITE_PAGES = [
     label: "Resume",
     path: "/resume",
     text: "Your details, education, experience, skills and the CV file.",
+    links: [["/pages/certifications", "Edit certifications"]],
     groups: [
       {
         title: "Your details",
@@ -278,9 +273,9 @@ export const SITE_PAGES = [
     slug: "contact",
     label: "Contact",
     path: "/contact",
-    text: "The notebook, the brief and the ringing phone. The email and social links are in Footer & links.",
+    text: "The notebook, the brief and the ringing phone. The email and social links are in Social links.",
     links: [
-      ["/pages/footer", "Edit email & links"],
+      ["/pages/social", "Edit email & links"],
       ["/messages", "Read messages"],
     ],
     groups: [
@@ -364,14 +359,96 @@ export const SITE_PAGES = [
   },
   {
     slug: "footer",
-    label: "Footer & links",
+    label: "Footer",
     path: "/home",
-    text: "The bottom of every page, plus the email and social links used across the website.",
+    text: "The bottom of every page.",
+    links: [["/pages/social", "Edit email & links"]],
     groups: [
       {
         title: "Footer",
         fields: [text("line1", "Title, first line"), text("line2", "Title, pink line"), text("credit", "Credit line"), text("sitemapLabel", "Sitemap link")],
       },
+    ],
+  },
+  {
+    slug: "services",
+    row: "home",
+    label: "Services",
+    path: "/home",
+    text: "The services in the home page title, and the service cards on the About page.",
+    groups: [
+      { title: "On the home page", fields: [lines("services", "Services", required)] },
+      {
+        title: "Service cards",
+        fields: [
+          text("servicesTitle", "Section title", { wide: true }),
+          items("serviceCards", "Cards", "Service", [text("title", "Name", { ...required, wide: true }), area("text", "What you offer")], {
+            hint: "They show on the About page, under your roles. With no cards, the section stays hidden.",
+          }),
+        ],
+      },
+    ],
+  },
+  {
+    slug: "workflow",
+    row: "skills",
+    label: "Workflow",
+    path: "/skills",
+    text: "The steps you follow in every project. They show on the Skills page.",
+    links: [["/case-studies", "Steps of one project"]],
+    groups: [
+      {
+        title: "How I work",
+        fields: [
+          text("processTitle", "Title"),
+          text("processAccent", "Title, lime word"),
+          text("processSub", "Subtitle", { wide: true }),
+          items("steps", "Steps", "Step", [text("title", "Name", required), { key: "tone", label: "Colour", type: "select", options: TONES }, area("text", "Text")], { min: 1, max: 8 }),
+        ],
+      },
+    ],
+  },
+  {
+    slug: "certifications",
+    label: "Certifications",
+    path: "/resume",
+    text: "Your certificates and courses. They show on the Resume page. With nothing here, the section stays hidden.",
+    groups: [
+      {
+        title: "Certifications",
+        fields: [
+          items("items", "Certifications", "Certification", [
+            text("name", "Name", required),
+            text("issuer", "From", required),
+            text("year", "Year"),
+            text("link", "Certificate link", { type: "url" }),
+            image("image", "Certificate image", { optional: true }),
+          ]),
+        ],
+      },
+    ],
+  },
+  {
+    slug: "faq",
+    label: "FAQ",
+    path: "/contact",
+    text: "Questions people ask you. They show on the Contact page. With nothing here, the section stays hidden.",
+    groups: [
+      { title: "Heading", fields: [text("title", "Title"), text("accent", "Title, highlighted word")] },
+      {
+        title: "Questions",
+        fields: [items("items", "Questions", "Question", [text("question", "Question", { ...required, wide: true }), area("answer", "Answer", required)])],
+      },
+    ],
+  },
+  {
+    slug: "social",
+    row: "footer",
+    label: "Social links",
+    path: "/contact",
+    text: "The email and social links used in the footer and on the Contact page.",
+    links: [["/pages/resume", "Edit resume links"]],
+    groups: [
       {
         title: "Email & social links",
         fields: [
@@ -388,7 +465,11 @@ export const SITE_PAGES = [
 
 export const findPage = (slug) => SITE_PAGES.find((p) => p.slug === slug);
 
-export const pageContent = (slug, saved) => ({ ...defaults[slug], ...saved });
+export const rowOf = (page) => page.row || page.slug;
+
+export const pageContent = (page, saved) => ({ ...(page.defaults || defaults[rowOf(page)]), ...saved });
+
+const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
 const isEmpty = (v) => (Array.isArray(v) ? !v.some((x) => (typeof x === "string" ? x.trim() : true)) : !String(v ?? "").trim());
 
@@ -403,6 +484,7 @@ function checkFields(fields, data, path, errors) {
     if (f.required && isEmpty(v)) errors[id] = `${f.label} is required.`;
     else if (isEmpty(v)) return;
     else if (f.type === "url" && !/^https?:\/\/\S+$/.test(v.trim())) errors[id] = "Use a full link that starts with https://";
+    else if (f.colors && v.some((c) => c.trim() && !HEX.test(c.trim()))) errors[id] = "Write each colour like #ff0a7a.";
     else if (f.type === "email" && !/^\S+@\S+\.\S+$/.test(v.trim())) errors[id] = "This email doesn't look right.";
   });
   return errors;

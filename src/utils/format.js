@@ -85,3 +85,5 @@ export function readImage(file, { max = 900, keepPng = false } = {}) {
     reader.readAsDataURL(file);
   });
 }
+
+export const siteSlug = (project) => (project.live_url || "").match(/\/work\/([^/?#]+)/)?.[1] || project.slug;
