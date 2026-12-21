@@ -61,7 +61,7 @@ export function isUrl(value) {
   }
 }
 
-export function readImage(file, max = 900) {
+export function readImage(file, { max = 900, keepPng = false } = {}) {
   return new Promise((resolve, reject) => {
     if (!file.type.startsWith("image/")) {
       reject(new Error("Please choose an image file (JPG, PNG or WebP)."));
@@ -78,7 +78,7 @@ export function readImage(file, max = 900) {
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.8));
+        resolve(keepPng && file.type === "image/png" ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", 0.8));
       };
       img.src = reader.result;
     };

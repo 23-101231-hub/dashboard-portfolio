@@ -1,0 +1,135 @@
+.cfields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 18px;
+  padding-top: 16px;
+}
+
+.cfields__wide {
+  grid-column: 1 / -1;
+}
+
+.cfields .field__hint,
+.cfields .field__error {
+  margin: 0;
+}
+
+.cfields__hint {
+  margin-top: -2px;
+}
+
+.cfields .textarea {
+  min-height: 84px;
+}
+
+.cfields__items {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.cfields__item {
+  width: 100%;
+  padding: 14px 16px 18px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+}
+
+.cfields__item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  font-size: 12px;
+}
+
+.cfields__tools {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.cfields__tools .icon-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.cfields__up svg,
+.cfields__down svg {
+  transform: rotate(90deg);
+}
+
+.cfields__projects ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.cfields__projects li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cfields__projects img,
+.cfields__noimg {
+  width: 58px;
+  height: 38px;
+  flex: none;
+  background: var(--bg);
+  object-fit: cover;
+}
+
+.cfields__projects small {
+  display: block;
+  margin-top: 2px;
+  color: var(--pink);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.cfields__file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-2);
+  background: var(--bg);
+  font-size: 13px;
+}
+
+.cfields__file span {
+  flex: 1 1 200px;
+  overflow-wrap: anywhere;
+}
+
+.cfields__file a {
+  color: var(--lime);
+}
+
+.cfields__file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.cfields__file .btn:focus-within {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .cfields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

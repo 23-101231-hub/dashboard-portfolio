@@ -9,6 +9,7 @@ import OverviewPage from "./pages/OverviewPage/OverviewPage";
 import ProjectsPage from "./pages/ProjectsPage/ProjectsPage";
 import ProjectFormPage from "./pages/ProjectFormPage/ProjectFormPage";
 import CategoriesPage from "./pages/CategoriesPage/CategoriesPage";
+import SitePage from "./pages/SitePage/SitePage";
 import ToolsPage from "./pages/ToolsPage/ToolsPage";
 import MessagesPage from "./pages/MessagesPage/MessagesPage";
 import SettingsPage from "./pages/SettingsPage/SettingsPage";
@@ -37,6 +38,7 @@ export default function App() {
               <Route path="/projects/new" element={<ProjectFormPage />} />
               <Route path="/projects/:id/edit" element={<ProjectFormPage />} />
               <Route path="/categories" element={<CategoriesPage />} />
+              <Route path="/pages/:slug" element={<SitePage />} />
               <Route path="/tools" element={<ToolsPage />} />
               <Route path="/messages" element={<MessagesPage />} />
               <Route path="/settings" element={<SettingsPage />} />

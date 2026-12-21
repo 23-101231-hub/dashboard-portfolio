@@ -3,7 +3,7 @@ import { readImage } from "../../utils/format";
 import { IconImage, IconLink, IconUpload, IconX } from "../icons/Icons";
 import "./ImagePicker.css";
 
-export default function ImagePicker({ value, onPick, onClear, invalid, compact = false, label = "Upload image" }) {
+export default function ImagePicker({ value, onPick, onClear, invalid, compact = false, keepPng = false, label = "Upload image" }) {
   const input = useRef(null);
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
@@ -13,7 +13,7 @@ export default function ImagePicker({ value, onPick, onClear, invalid, compact =
     if (!file) return;
     setError("");
     try {
-      onPick(await readImage(file));
+      onPick(await readImage(file, keepPng ? { max: 1400, keepPng } : {}));
     } catch (e) {
       setError(e.message);
     }

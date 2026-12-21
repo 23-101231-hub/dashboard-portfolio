@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 import logo from "../../assets/fofa-logo.png";
 import { useAuth } from "../../context/AuthContext";
 import { useData } from "../../context/DataContext";
+import { SITE_PAGES } from "../../data/sitePages";
 import { initials } from "../../utils/format";
 import { IconArrowRight, IconFolder, IconGrid, IconInbox, IconSettings, IconTag, IconWrench, IconX } from "../icons/Icons";
 import "./Sidebar.css";
@@ -44,6 +45,12 @@ export default function Sidebar({ open, onClose }) {
                   {unread}
                 </span>
               )}
+            </NavLink>
+          ))}
+          <p className="sidebar__group sidebar__group--next label">Website pages</p>
+          {SITE_PAGES.map(({ slug, label }) => (
+            <NavLink key={slug} to={`/pages/${slug}`} onClick={onClose} className="sidebar__link sidebar__link--page">
+              {label}
             </NavLink>
           ))}
         </nav>

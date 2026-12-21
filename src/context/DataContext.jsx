@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Loader from "../components/loader/Loader";
-import { friendlyError, imageUrl, supabase, uploadImage } from "../utils/supabase";
+import { friendlyError, imageUrl, supabase, uploadFile, uploadImage } from "../utils/supabase";
 import { useAuth } from "./AuthContext";
 
 const DataContext = createContext(null);
@@ -13,6 +13,8 @@ const EMPTY = {
   project_tools: [],
   contact_messages: [],
   activity_log: [],
+  site_pages: [],
+  pagesMissing: false,
 };
 
 const LAYOUT = { "ux-ui": "ux-ui", branding: "branding", photography: "photography", "3d-modelling": "3d" };
@@ -40,7 +42,7 @@ function must({ data, error }) {
 }
 
 async function fetchAll() {
-  const [categories, tools, projects, images, links, messages, activity] = await Promise.all([
+  const [categories, tools, projects, images, links, messages, activity, pages] = await Promise.all([
     supabase.from("categories").select("*").order("display_order"),
     supabase.from("tools").select("*").order("name"),
     supabase.from("projects").select("*").order("display_order"),
@@ -48,7 +50,10 @@ async function fetchAll() {
     supabase.from("project_tools").select("*"),
     supabase.from("contact_messages").select("*").order("created_at", { ascending: false }),
     supabase.from("activity_log").select("*").order("created_at", { ascending: false }).limit(40),
+    supabase.from("site_pages").select("*"),
   ]);
+  const pagesMissing = ["PGRST205", "42P01"].includes(pages.error?.code);
+  if (pages.error && !pagesMissing) throw pages.error;
   return {
     categories: must(categories).map(mapCategory),
     tools: must(tools).map(mapTool),
@@ -57,6 +62,8 @@ async function fetchAll() {
     project_tools: must(links),
     contact_messages: must(messages).map(mapMessage),
     activity_log: activity.error ? [] : activity.data.map(mapActivity),
+    site_pages: pages.data || [],
+    pagesMissing,
   };
 }
 
@@ -67,6 +74,17 @@ const storedPath = async (url, folder) => {
   if (url.includes(marker)) return url.split(marker)[1];
   return url.replace(/^\//, "");
 };
+
+async function storeUploads(value, folder) {
+  if (value instanceof File) return uploadFile(value, folder, "pdf");
+  if (typeof value === "string") return value.startsWith("data:image/") ? uploadImage(value, folder) : value;
+  if (Array.isArray(value)) return Promise.all(value.map((v) => storeUploads(v, folder)));
+  if (value && typeof value === "object") {
+    const pairs = await Promise.all(Object.entries(value).map(async ([k, v]) => [k, await storeUploads(v, folder)]));
+    return Object.fromEntries(pairs);
+  }
+  return value;
+}
 
 export function DataProvider({ children }) {
   const { admin } = useAuth();
@@ -271,6 +289,16 @@ export function DataProvider({ children }) {
     [run, db.tools, log]
   );
 
+  const savePage = useCallback(
+    (slug, label, content) =>
+      run(async () => {
+        const stored = await storeUploads(content, `pages-${slug}`);
+        must(await supabase.from("site_pages").upsert({ slug, content: stored, updated_at: new Date().toISOString() }));
+        await log("edited", "page", null, label);
+      }),
+    [run, log]
+  );
+
   const createMessage = useCallback(
     (data) =>
       run(async () => {
@@ -341,13 +369,14 @@ export function DataProvider({ children }) {
       createTool,
       updateTool,
       deleteTool,
+      savePage,
       createMessage,
       setMessageStatus,
       deleteMessage,
     };
   }, [
     db, admin, toasts, toast, dismissToast, refresh, createProject, updateProject, deleteProject,
-    createCategory, updateCategory, deleteCategory, createTool, updateTool, deleteTool,
+    createCategory, updateCategory, deleteCategory, createTool, updateTool, deleteTool, savePage,
     createMessage, setMessageStatus, deleteMessage,
   ]);
 

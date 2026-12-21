@@ -11,7 +11,7 @@
 
 .sidebar__brand {
   position: relative;
-  padding: 26px 30px 30px;
+  padding: 22px 30px 18px;
 }
 
 .sidebar__logo {
@@ -41,8 +41,12 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 18px;
+  gap: 4px;
+  min-height: 0;
+  padding: 8px 18px 18px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
 }
 
 .sidebar__group {
@@ -56,12 +60,25 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  height: 46px;
+  height: 40px;
   padding: 0 14px;
   color: #c9c6cf;
   font-size: 13px;
   font-weight: 600;
   transition: background 0.15s, color 0.15s;
+}
+
+.sidebar__group--next {
+  margin-top: 14px;
+}
+
+.sidebar__nav > * {
+  flex: none;
+}
+
+.sidebar__link--page {
+  height: 32px;
+  margin-bottom: -2px;
 }
 
 .sidebar__icon {

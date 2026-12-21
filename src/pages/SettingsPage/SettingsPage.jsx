@@ -15,6 +15,7 @@ const TABLES = [
   ["tools", "Tools"],
   ["project_tools", "Project ↔ tool links"],
   ["contact_messages", "Contact messages"],
+  ["site_pages", "Website pages"],
   ["activity_log", "Activity log (latest 40)"],
 ];
 

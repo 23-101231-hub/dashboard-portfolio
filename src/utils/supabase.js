@@ -18,8 +18,12 @@ export function imageUrl(path) {
 
 export async function uploadImage(dataUrl, folder) {
   const blob = await (await fetch(dataUrl)).blob();
-  const path = `uploads/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg" });
+  return uploadFile(blob, folder, blob.type === "image/png" ? "png" : "jpg");
+}
+
+export async function uploadFile(blob, folder, extension) {
+  const path = `uploads/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: blob.type });
   if (error) throw error;
   return path;
 }
